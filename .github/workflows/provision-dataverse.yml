@@ -1,0 +1,86 @@
+# Skapar Dataverse-komponenter i DEV från en deklarativ modell (provisioning/<Lösning>/*.json)
+# med tools/dataverse-provision/provision.py, och exporterar sedan lösningen till en PR.
+#
+# Kör manuellt: Actions > "Provision Dataverse (DEV)" > Run workflow.
+#   mode = plan   bara läsningar; rapporten visar vad som skulle skapas
+#   mode = apply  skapar det som saknas, rör aldrig befintliga komponenter eller poster
+#
+# Skriver bara till DEV_ENVIRONMENT_URL.
+name: Provision Dataverse (DEV)
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Modellfil"
+        required: true
+        type: string
+        default: provisioning/SundetProspectIntelligence/phase1.json
+      mode:
+        description: "plan = torrkörning, apply = skapa i DEV"
+        required: true
+        type: choice
+        options: [plan, apply]
+        default: plan
+      export_after:
+        description: "Kör Export solution from DEV efter lyckad apply"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: provision-dev
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests==2.32.*
+
+      - name: Unit tests (offline)
+        run: python -m unittest tools/dataverse-provision/test_provision.py
+
+      - name: Provision (${{ inputs.mode }})
+        env:
+          PP_TENANT_ID: ${{ secrets.PP_TENANT_ID }}
+          PP_APP_ID: ${{ secrets.PP_APP_ID }}
+          PP_CLIENT_SECRET: ${{ secrets.PP_CLIENT_SECRET }}
+          ENV_URL: ${{ vars.DEV_ENVIRONMENT_URL }}
+          MODEL: ${{ inputs.model }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          python tools/dataverse-provision/provision.py \
+            --model "$MODEL" --env-url "$ENV_URL" --mode "$MODE" --report report.md
+
+      - name: Report
+        if: always()
+        run: '[ -f report.md ] && cat report.md >> "$GITHUB_STEP_SUMMARY" || true'
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: provisioning-report-${{ inputs.mode }}
+          path: report.md
+          if-no-files-found: ignore
+
+      - name: Start export to PR
+        if: ${{ success() && inputs.mode == 'apply' && inputs.export_after }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          solution=$(jq -r .solution.uniqueName "$MODEL")
+          gh workflow run export-solution.yml --ref "${GITHUB_REF_NAME}" -f solution_name="$solution" -f publish_first=true
+          echo "Startade **Export solution from DEV** för \`$solution\`." >> "$GITHUB_STEP_SUMMARY"

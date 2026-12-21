@@ -1,0 +1,14 @@
+# Byggutdata från pac / pipelines
+out/
+*.zip
+
+# .NET (plugins, PCF)
+bin/
+obj/
+*.user
+.vs/
+node_modules/
+
+# Lokala hemligheter
+.env
+*.local.json

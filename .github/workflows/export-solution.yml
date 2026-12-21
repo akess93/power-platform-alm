@@ -1,0 +1,89 @@
+# Exporterar en lösning (unmanaged) från DEV, packar upp den till källkod
+# under solutions/<namn>/src och öppnar en pull request med ändringarna.
+#
+# Kör manuellt: Actions > "Export solution from DEV" > Run workflow.
+name: Export solution from DEV
+
+on:
+  workflow_dispatch:
+    inputs:
+      solution_name:
+        description: "Lösningens unika namn (t.ex. ContosoCore)"
+        required: true
+        type: string
+      publish_first:
+        description: "Publicera alla anpassningar i DEV före export"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: export-${{ inputs.solution_name }}
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      SOLUTION: ${{ inputs.solution_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Power Platform tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Who am I (DEV)
+        uses: microsoft/powerplatform-actions/who-am-i@v1
+        with:
+          environment-url: ${{ vars.DEV_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+
+      - name: Publish customizations in DEV
+        if: ${{ inputs.publish_first }}
+        uses: microsoft/powerplatform-actions/publish-solution@v1
+        with:
+          environment-url: ${{ vars.DEV_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+
+      - name: Export unmanaged solution
+        uses: microsoft/powerplatform-actions/export-solution@v1
+        with:
+          environment-url: ${{ vars.DEV_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-name: ${{ env.SOLUTION }}
+          solution-output-file: out/${{ env.SOLUTION }}.zip
+          run-asynchronously: true
+
+      # Rensa först så att komponenter som tagits bort i DEV också försvinner ur repot.
+      - name: Clean previous source
+        run: rm -rf "solutions/${SOLUTION}/src"
+
+      - name: Unpack solution to source
+        uses: microsoft/powerplatform-actions/unpack-solution@v1
+        with:
+          solution-file: out/${{ env.SOLUTION }}.zip
+          solution-folder: solutions/${{ env.SOLUTION }}/src
+          solution-type: Unmanaged
+          overwrite-files: true
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: export/${{ env.SOLUTION }}
+          delete-branch: true
+          add-paths: solutions/${{ env.SOLUTION }}/**
+          commit-message: "Export ${{ env.SOLUTION }} from DEV"
+          title: "Export ${{ env.SOLUTION }} from DEV"
+          body: |
+            Automatisk export av `${{ env.SOLUTION }}` (unmanaged) från DEV.
+            Körning: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

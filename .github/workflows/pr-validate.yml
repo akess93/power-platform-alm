@@ -1,0 +1,79 @@
+# Validerar varje pull request som ändrar en lösning:
+# packar källkoden till en unmanaged zip och importerar den till BUILD-miljön.
+# Fel i handskriven metadata (XML) syns alltså direkt i PR:en.
+name: Validate solution (PR)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "solutions/**"
+  workflow_dispatch:
+    inputs:
+      solution_name:
+        description: "Lösning att validera (tomt = alla)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      solutions: ${{ steps.find.outputs.solutions }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: find
+        name: Find changed solutions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          INPUT_SOLUTION: ${{ inputs.solution_name }}
+        run: bash .github/scripts/changed-solutions.sh
+
+  validate:
+    needs: detect
+    if: ${{ needs.detect.outputs.solutions != '[]' }}
+    runs-on: ubuntu-latest
+    # BUILD-miljön delas med release, så kör en import åt gången.
+    concurrency:
+      group: build-environment
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        solution: ${{ fromJson(needs.detect.outputs.solutions) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Power Platform tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      - name: Pack unmanaged solution
+        uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: solutions/${{ matrix.solution }}/src
+          solution-file: out/${{ matrix.solution }}.zip
+          solution-type: Unmanaged
+
+      - name: Import into BUILD
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ vars.BUILD_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_APP_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-file: out/${{ matrix.solution }}.zip
+          force-overwrite: true
+          publish-changes: true
+          run-asynchronously: true
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.solution }}-unmanaged
+          path: out/${{ matrix.solution }}.zip
+          retention-days: 7

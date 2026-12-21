@@ -29,6 +29,18 @@ av Claude, och pipelinen validerar och driftsätter dem.
 | [Validate solution (PR)](.github/workflows/pr-validate.yml) | PR mot `main` som ändrar `solutions/**` | Packar ändrade lösningar och importerar dem till BUILD. Fel i XML syns direkt i PR:en. |
 | [Release solution](.github/workflows/release.yml) | Push till `main` som ändrar `solutions/**`, eller manuellt | Bygger managed i BUILD, importerar unmanaged till DEV, managed till TEST och sedan PROD. |
 
+## Läge med en enda sandbox
+
+Pipelinen fungerar med bara en miljö. Sätt `DEV_ENVIRONMENT_URL` till sandboxen och låt
+`BUILD_ENVIRONMENT_URL` vara tom. Då gäller:
+
+- **Export** fungerar som vanligt.
+- **PR-validering** importerar PR:en direkt till sandboxen, så du kan testa ändringen där innan du mergar.
+  Stänger du en PR utan att merga ligger ändringen kvar i sandboxen, tills du tar bort den eller importerar main igen.
+- **Release** importerar main till sandboxen. Steget med managed-paket, TEST och PROD hoppas över.
+
+När du får fler miljöer sätter du `BUILD_ENVIRONMENT_URL` och skapar environments `test` och `prod`, så går allt igång.
+
 ## Kom igång
 
 Detaljerade steg finns i [docs/setup.md](docs/setup.md). Kortversionen:
@@ -44,10 +56,10 @@ Detaljerade steg finns i [docs/setup.md](docs/setup.md). Kortversionen:
 | Secret | `PP_CLIENT_SECRET` | Klienthemligheten |
 | Secret | `PP_TENANT_ID` | Directory (tenant) ID |
 | Variabel | `DEV_ENVIRONMENT_URL` | t.ex. `https://contoso-dev.crm4.dynamics.com` |
-| Variabel | `BUILD_ENVIRONMENT_URL` | t.ex. `https://contoso-build.crm4.dynamics.com` |
+| Variabel (valfri) | `BUILD_ENVIRONMENT_URL` | t.ex. `https://contoso-build.crm4.dynamics.com`. Tom = läge med en sandbox |
 | Variabel (valfri) | `SYNC_DEV_ON_MERGE` | `false` för att inte importera till DEV efter merge |
-| Environment `test` | variabel `ENVIRONMENT_URL` | TEST-miljöns URL |
-| Environment `prod` | variabel `ENVIRONMENT_URL` | PROD-miljöns URL, gärna med *Required reviewers* |
+| Environment `test` (valfri) | variabel `ENVIRONMENT_URL` | TEST-miljöns URL |
+| Environment `prod` (valfri) | variabel `ENVIRONMENT_URL` | PROD-miljöns URL, gärna med *Required reviewers* |
 
 ## Att be Claude om ändringar
 

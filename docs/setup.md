@@ -9,6 +9,9 @@
 | TEST | Sandbox | Managed. |
 | PROD | Production | Managed. |
 
+**Har du bara en sandbox?** Då räcker DEV. Hoppa över BUILD, TEST och PROD nedan, sätt bara
+`DEV_ENVIRONMENT_URL`, och skapa inga environments i GitHub. Se *Läge med en enda sandbox* i README.
+
 BUILD ska innehålla samma beroenden som lösningen behöver (t.ex. Dynamics 365-appar som Sales
 eller Customer Service, och andra lösningar du bygger på), annars misslyckas importen.
 
@@ -24,7 +27,7 @@ Hämta varje miljös URL i [Power Platform admin center](https://admin.powerplat
 
 ## 3. Application user i varje miljö
 
-För var och en av DEV, BUILD, TEST och PROD:
+För var och en av miljöerna du använder (DEV, och BUILD/TEST/PROD om du har dem):
 
 Power Platform admin center > miljön > *Settings* > *Users + permissions* > *Application users* > *New app user*
 > välj app-registreringen och affärsenhet > roll **System Administrator**.
@@ -41,8 +44,8 @@ pac admin create-service-principal --environment <environment-id>
 I repot, *Settings*:
 
 1. *Secrets and variables > Actions > Secrets*: `PP_APP_ID`, `PP_CLIENT_SECRET`, `PP_TENANT_ID`.
-2. *Secrets and variables > Actions > Variables*: `DEV_ENVIRONMENT_URL`, `BUILD_ENVIRONMENT_URL`.
-3. *Environments*: skapa `test` och `prod`, och lägg en variabel `ENVIRONMENT_URL` i vardera.
+2. *Secrets and variables > Actions > Variables*: `DEV_ENVIRONMENT_URL`, och `BUILD_ENVIRONMENT_URL` om du har en BUILD-miljö.
+3. *Environments* (bara med BUILD): skapa `test` och `prod`, och lägg en variabel `ENVIRONMENT_URL` i vardera.
    Lägg gärna *Required reviewers* på `prod` (kräver GitHub Pro/Team/Enterprise för privata repon).
 4. *Actions > General > Workflow permissions*: välj **Read and write permissions** och kryssa i
    **Allow GitHub Actions to create and approve pull requests** (behövs för export-workflowet).

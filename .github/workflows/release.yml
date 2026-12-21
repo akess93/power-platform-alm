@@ -1,8 +1,12 @@
 # Körs när en ändring i solutions/ mergas till main:
-#  1. build      packar källkoden, importerar unmanaged till BUILD och exporterar en managed zip
-#  2. sync-dev   importerar unmanaged till DEV så att DEV matchar main (kan stängas av)
+#  1. sync-dev   packar källkoden och importerar unmanaged till DEV så att DEV matchar main
+#                (stängs av med variabeln SYNC_DEV_ON_MERGE=false)
+#  2. build      importerar unmanaged till BUILD och exporterar en managed zip
 #  3. test       importerar managed till TEST (GitHub-environment "test")
 #  4. prod       importerar managed till PROD (GitHub-environment "prod", gärna med godkännare)
+#
+# Steg 2-4 körs bara när repovariabeln BUILD_ENVIRONMENT_URL är satt. Utan den
+# (läge med en enda sandbox) gör release bara steg 1.
 name: Release solution
 
 on:
@@ -43,7 +47,7 @@ jobs:
 
   build:
     needs: detect
-    if: ${{ needs.detect.outputs.solutions != '[]' }}
+    if: ${{ needs.detect.outputs.solutions != '[]' && vars.BUILD_ENVIRONMENT_URL != '' }}
     runs-on: ubuntu-latest
     # BUILD-miljön delas med PR-valideringen, så kör en import åt gången.
     concurrency:
@@ -108,20 +112,23 @@ jobs:
             out/${{ env.SOLUTION }}_managed.zip
 
   sync-dev:
-    needs: [detect, build]
-    if: ${{ vars.SYNC_DEV_ON_MERGE != 'false' }}
+    needs: detect
+    if: ${{ needs.detect.outputs.solutions != '[]' && vars.SYNC_DEV_ON_MERGE != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 1
       matrix:
         solution: ${{ fromJson(needs.detect.outputs.solutions) }}
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: ${{ matrix.solution }}
-          path: out
+      - uses: actions/checkout@v7
       - name: Install Power Platform tools
         uses: microsoft/powerplatform-actions/actions-install@v1
+      - name: Pack unmanaged solution
+        uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: solutions/${{ matrix.solution }}/src
+          solution-file: out/${{ matrix.solution }}.zip
+          solution-type: Unmanaged
       - name: Import unmanaged into DEV
         uses: microsoft/powerplatform-actions/import-solution@v1
         with:

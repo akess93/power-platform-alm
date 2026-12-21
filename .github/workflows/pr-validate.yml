@@ -1,6 +1,9 @@
 # Validerar varje pull request som ändrar en lösning:
 # packar källkoden till en unmanaged zip och importerar den till BUILD-miljön.
 # Fel i handskriven metadata (XML) syns alltså direkt i PR:en.
+#
+# Är BUILD_ENVIRONMENT_URL inte satt (läge med en enda sandbox) importeras PR:en
+# i stället till DEV_ENVIRONMENT_URL, så att du kan testa ändringen där före merge.
 name: Validate solution (PR)
 
 on:
@@ -60,10 +63,10 @@ jobs:
           solution-file: out/${{ matrix.solution }}.zip
           solution-type: Unmanaged
 
-      - name: Import into BUILD
+      - name: Import into BUILD (or DEV in single-sandbox mode)
         uses: microsoft/powerplatform-actions/import-solution@v1
         with:
-          environment-url: ${{ vars.BUILD_ENVIRONMENT_URL }}
+          environment-url: ${{ vars.BUILD_ENVIRONMENT_URL || vars.DEV_ENVIRONMENT_URL }}
           app-id: ${{ secrets.PP_APP_ID }}
           client-secret: ${{ secrets.PP_CLIENT_SECRET }}
           tenant-id: ${{ secrets.PP_TENANT_ID }}

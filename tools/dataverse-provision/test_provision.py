@@ -48,6 +48,7 @@ class FakeDataverse:
         self.writes = []
         self.otc = 10000
         self.whole_tables = set()
+        self.app_components = set()
         self.view_ids = set()
 
     @staticmethod
@@ -55,7 +56,7 @@ class FakeDataverse:
         return {"meta": {"MetadataId": str(uuid.uuid4()), "LogicalName": logical, "SchemaName": logical, "EntitySetName": set_name,
                          "ObjectTypeCode": otc, "OwnershipType": ownership, "PrimaryIdAttribute": logical + "id",
                          "PrimaryNameAttribute": primary, "IsCustomEntity": custom},
-                "attributes": {}, "keys": {}}
+                "attributes": {}, "keys": {}, "row_id": str(uuid.uuid4())}
 
     # ------------------------------------------------------------- reads
     def get(self, path, ok_404=False):
@@ -91,6 +92,9 @@ class FakeDataverse:
                 if a not in ent["attributes"]:
                     raise pv.ProvisionError(f"Could not find a property named '{a}'")
             return {"value": [r for r in rows if match(r)][:1]}
+        m = re.match(r"appmodules\((.+)\)\?", path)
+        if m:
+            return {"appmoduleidunique": "u-" + m.group(1)}
         m = re.match(r"ValidateApp\(AppModuleId=(.+)\)", path)
         if m:
             return {"AppValidationResponse": {"ValidationSuccess": True, "ValidationIssueList": []}}
@@ -116,6 +120,12 @@ class FakeDataverse:
         if path.startswith("appmodules?"):
             v = re.search(r"eq '(.+?)'", path).group(1)
             return [a for a in self.apps if v in (a["uniquename"], a["name"])]
+        if path.startswith("entities?"):
+            ln = re.search(r"logicalname eq '(.+?)'", path).group(1)
+            e = self.entities.get(ln)
+            return [{"entityid": e["row_id"], "logicalname": ln}] if e else []
+        if path.startswith("appmodulecomponents?"):
+            return [{"objectid": i, "componenttype": 1} for i in self.app_components]
         if path.startswith("sitemaps?"):
             return []
         if path.startswith("solutioncomponents?"):
@@ -215,7 +225,12 @@ class FakeDataverse:
                     if rel.text not in self.relationships:
                         raise pv.ProvisionError(f"The dependent component EntityRelationship (Id={rel.text}) does not exist.")
             return Resp()
-        if path in ("AddAppComponents", "PublishXml"):
+        if path == "AddAppComponents":
+            for c in body["Components"]:
+                if c["@odata.type"].endswith(".entity"):
+                    self.app_components.add(c["entityid"])
+            return Resp()
+        if path == "PublishXml":
             return Resp()
         raise AssertionError("unexpected POST " + path)
 
@@ -282,6 +297,9 @@ class ProvisionTests(unittest.TestCase):
         sitemap = self.fake.sitemaps[0]["sitemapxml"]
         self.assertIn('Entity="sundet_prospectassessment"', sitemap)
         self.assertIn('Title="Administration"', sitemap)
+        rows = {e["row_id"] for e in self.fake.entities.values()}
+        self.assertEqual(len(self.fake.app_components), 7)
+        self.assertTrue(self.fake.app_components <= rows, "app components must reference entity rows, not MetadataIds")
 
         writes_before = len(self.fake.writes)
         rep2 = self.run_mode("apply")
@@ -297,6 +315,12 @@ class ProvisionTests(unittest.TestCase):
         rep = self.run_mode("apply")
         self.assertFalse(rep.failed(), [e for e in rep.entries if e.status == "failed"])
         self.assertIn("<RelationshipName>sundet_ProspectAssessment_ScoreDetail</RelationshipName>", form["formxml"])
+
+    def test_app_with_unregistered_tables_is_reported(self):
+        self.run_mode("apply")
+        self.fake.app_components.clear()
+        rep = self.run_mode("apply")
+        self.assertTrue(any(e.component.endswith(" tables") and e.status == "failed" for e in rep.entries))
 
     def test_conflicting_column_is_not_changed(self):
         self.fake.entities["account"]["attributes"]["sundet_prospectscore"] = {"MetadataId": "x", "AttributeType": "String", "RequiredLevel": {"Value": "None"}}

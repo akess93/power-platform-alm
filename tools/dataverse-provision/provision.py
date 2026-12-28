@@ -902,6 +902,30 @@ class Provisioner:
                 ET.SubElement(grp, "SubArea", Id=self.p("sub_" + logical.replace(self.prefix + "_", "")), Entity=logical)
         return ET.tostring(sm, encoding="unicode")
 
+    def entity_row_id(self, logical: str) -> str:
+        """Id of the table's row in the `entity` table, which is what app components reference."""
+        rows = self.dv.get_all(f"entities?$select=entityid,logicalname&$filter=logicalname eq '{q(logical)}'")
+        if not rows:
+            raise ProvisionError(f"no entity row for {logical}")
+        return rows[0]["entityid"]
+
+    def check_app_tables(self, app_id: str, unique: str, tables: list[str]) -> None:
+        """Report tables that are in the model's navigation but not registered as app components."""
+        comps = self.dv.get_all(f"appmodulecomponents?$select=objectid,componenttype"
+                                f"&$filter=_appmoduleidunique_value eq {self.app_unique_id(app_id)} and componenttype eq {CT_ENTITY}")
+        registered = {c["objectid"].lower() for c in comps}
+        missing = [t for t in dict.fromkeys(tables) if self.entity_row_id(t).lower() not in registered]
+        if missing:
+            self.report.add("app", f"{unique} tables", "failed",
+                            "not registered as app components: " + ", ".join(missing)
+                            + ". Open the app in the app designer, Save and Publish, or remove the app and run again")
+        else:
+            self.report.add("app", f"{unique} tables", "verified", f"{len(registered)} tables registered")
+
+    def app_unique_id(self, app_id: str) -> str:
+        row = self.dv.get(f"appmodules({app_id})?$select=appmoduleidunique")
+        return row["appmoduleidunique"]
+
     def app(self) -> None:
         app = self.m.get("app")
         if not app:
@@ -915,6 +939,11 @@ class Provisioner:
         if existing:
             self.report.add("app", existing[0]["uniquename"], "reused", "app exists, not changed")
             self.add_to_solution("app", existing[0]["appmoduleid"], CT_APPMODULE, unique)
+            if not missing:
+                try:
+                    self.check_app_tables(existing[0]["appmoduleid"], unique, tables)
+                except ProvisionError as ex:
+                    self.report.add("app", f"{unique} tables", "failed", str(ex))
             return
         if not self.apply or missing:
             self.report.add("app", unique, "planned" if not self.apply else "skipped",
@@ -939,13 +968,14 @@ class Provisioner:
                 sitemap_id = self.dv.created_id(rs)
                 components.append({"@odata.type": "Microsoft.Dynamics.CRM.sitemap", "sitemapid": sitemap_id})
             self.report.add("app", f"{unique} sitemap", "created", " / ".join(g["title"] for g in app["navigation"]))
-            components += [{"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": self.entity_meta[t]["MetadataId"]}
+            components += [{"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": self.entity_row_id(t)}
                            for t in dict.fromkeys(tables)]
             self.dv.post("AddAppComponents", {"AppId": app_id, "Components": components})
             self.report.add("app", f"{unique} components", "created", ", ".join(dict.fromkeys(tables)))
             self.add_to_solution("app", app_id, CT_APPMODULE, unique)
             self.add_to_solution("app", sitemap_id, CT_SITEMAP, f"{unique} sitemap")
             self.app_id = app_id
+            self.check_app_tables(app_id, unique, tables)
         except ProvisionError as ex:
             self.report.add("app", unique, "failed", str(ex))
 

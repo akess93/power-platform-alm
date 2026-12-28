@@ -208,7 +208,14 @@ class FakeDataverse:
             assert body["SolutionUniqueName"] == "SundetProspectIntelligence"
             self.solution_components.add(body["ComponentId"])
             return Resp()
-        if path in ("AddAppComponents", "PublishAllXml", "PublishXml"):
+        if path == "PublishAllXml":
+            # Like the real platform: a subgrid must name an existing relationship by its exact SchemaName.
+            for f in self.forms:
+                for rel in ET.fromstring(f["formxml"]).iter("RelationshipName"):
+                    if rel.text not in self.relationships:
+                        raise pv.ProvisionError(f"The dependent component EntityRelationship (Id={rel.text}) does not exist.")
+            return Resp()
+        if path in ("AddAppComponents", "PublishXml"):
             return Resp()
         raise AssertionError("unexpected POST " + path)
 
@@ -271,7 +278,7 @@ class ProvisionTests(unittest.TestCase):
             self.assertIn(a, acct)
         form = next(f for f in self.fake.forms if f["objecttypecode"] == "sundet_prospectassessment")
         self.assertIn('datafieldname="sundet_totalscore"', form["formxml"])
-        self.assertIn("<RelationshipName>sundet_prospectassessment_scoredetail</RelationshipName>", form["formxml"])
+        self.assertIn("<RelationshipName>sundet_ProspectAssessment_ScoreDetail</RelationshipName>", form["formxml"])
         sitemap = self.fake.sitemaps[0]["sitemapxml"]
         self.assertIn('Entity="sundet_prospectassessment"', sitemap)
         self.assertIn('Title="Administration"', sitemap)
@@ -282,6 +289,14 @@ class ProvisionTests(unittest.TestCase):
                       if w[1] not in ("AddSolutionComponent", "PublishAllXml", "PublishXml")]
         self.assertEqual(new_writes, [], "second run must not create or change anything")
         self.assertFalse(rep2.failed())
+
+    def test_wrong_subgrid_relationship_name_is_corrected(self):
+        self.run_mode("apply")
+        form = next(f for f in self.fake.forms if f["objecttypecode"] == "sundet_prospectassessment")
+        form["formxml"] = form["formxml"].replace("sundet_ProspectAssessment_ScoreDetail", "sundet_prospectassessment_scoredetail")
+        rep = self.run_mode("apply")
+        self.assertFalse(rep.failed(), [e for e in rep.entries if e.status == "failed"])
+        self.assertIn("<RelationshipName>sundet_ProspectAssessment_ScoreDetail</RelationshipName>", form["formxml"])
 
     def test_conflicting_column_is_not_changed(self):
         self.fake.entities["account"]["attributes"]["sundet_prospectscore"] = {"MetadataId": "x", "AttributeType": "String", "RequiredLevel": {"Value": "None"}}

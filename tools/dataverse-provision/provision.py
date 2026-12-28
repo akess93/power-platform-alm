@@ -173,6 +173,12 @@ class Dataverse:
         headers = {"MSCRM.SolutionUniqueName": solution} if solution else {}
         return self.request("POST", path, body, headers)
 
+    def put(self, path: str, body: Any, solution: str | None = None) -> requests.Response:
+        headers = {"MSCRM.MergeLabels": "true"}
+        if solution:
+            headers["MSCRM.SolutionUniqueName"] = solution
+        return self.request("PUT", path, body, headers)
+
     def patch(self, path: str, body: Any, solution: str | None = None) -> requests.Response:
         headers = {"If-Match": "*"}
         if solution:
@@ -493,6 +499,27 @@ class Provisioner:
                 return f"uses choice {os_name}, expected {self.p(c['globalChoice']).lower()}"
         return None
 
+    def ensure_primary_name_required(self, logical: str, meta: dict) -> None:
+        """Dataverse creates the primary name column with RequiredLevel None regardless of the request.
+        Make it Business required, as the model asks. Only for tables the model creates."""
+        attr = meta["PrimaryNameAttribute"]
+        path = f"EntityDefinitions(LogicalName='{logical}')/Attributes(LogicalName='{attr}')/Microsoft.Dynamics.CRM.StringAttributeMetadata"
+        full = self.dv.get(path)
+        if full["RequiredLevel"]["Value"] == "ApplicationRequired":
+            return
+        name = f"{logical}.{attr}"
+        if not self.apply:
+            self.report.add("columns", name, "planned", "set required")
+            return
+        body = {k: v for k, v in full.items() if not k.startswith("@odata.context")}
+        body["@odata.type"] = "Microsoft.Dynamics.CRM.StringAttributeMetadata"
+        body["RequiredLevel"] = dict(full["RequiredLevel"], Value="ApplicationRequired")
+        try:
+            self.dv.put(f"EntityDefinitions(LogicalName='{logical}')/Attributes(LogicalName='{attr}')", body, self.solution)
+            self.report.add("columns", name, "created", "primary name set to required")
+        except ProvisionError as ex:
+            self.report.add("columns", name, "failed", str(ex))
+
     def table_columns(self) -> None:
         targets = [(self.table(t["name"]), t.get("columns", []), False) for t in self.m.get("tables", [])]
         targets += [(t["logicalName"], t.get("columns", []), True) for t in self.m.get("existingTables", [])]
@@ -503,6 +530,8 @@ class Provisioner:
                     self.report.add("columns", f"{logical}.{self.p(c['name']).lower()}", "planned" if not self.apply else "skipped",
                                     "table not created yet" if not self.apply else "table missing")
                 continue
+            if not is_existing_table:
+                self.ensure_primary_name_required(logical, meta)
             if is_existing_table and self.apply:
                 # Add the standard table as a shell (no subcomponents), so that only our columns travel with the solution.
                 self.add_to_solution("columns", meta["MetadataId"], CT_ENTITY, logical, no_subcomponents=True)
@@ -757,7 +786,7 @@ class Provisioner:
 
     def main_form(self, logical: str) -> dict | None:
         forms = self.dv.get_all(f"systemforms?$select=formid,name,formxml,isdefault&$filter=objecttypecode eq '{logical}' and type eq 2"
-                                "&$orderby=createdon asc")
+                                "&$orderby=formid asc")
         if not forms:
             return None
         return next((f for f in forms if f.get("isdefault")), forms[0])
@@ -949,11 +978,16 @@ class Provisioner:
             elif rel["CascadeConfiguration"]["Delete"] != r["delete"]:
                 self.report.add("validate", schema, "failed", f"delete is {rel['CascadeConfiguration']['Delete']}")
         # Solution membership
-        comps = self.dv.get_all(f"solutioncomponents?$select=objectid,componenttype&$filter=_solutionid_value eq {self.solution_id}")
+        comps = self.dv.get_all(f"solutioncomponents?$select=objectid,componenttype,rootcomponentbehavior"
+                                f"&$filter=_solutionid_value eq {self.solution_id}")
         in_solution = {c["objectid"].lower() for c in comps}
+        # Views, forms etc. of a table added with all subcomponents (behavior 0) are not listed one by one.
+        whole_tables = {c["objectid"].lower() for c in comps if c.get("componenttype") == CT_ENTITY and c.get("rootcomponentbehavior") == 0}
         expected = [(f"choice {n}", i) for n, i in self.optionset_ids.items()]
         expected += [(f"table {t}", self.entity_meta[t]["MetadataId"]) for t in self.entity_meta if t in self.columns]
-        expected += [(f"view {k[1]}", v) for k, v in self.views.items() if any(k[1] == mv["name"] for mv in self.m.get("views", []))]
+        expected += [(f"view {k[1]}", v) for k, v in self.views.items()
+                     if any(k[1] == mv["name"] for mv in self.m.get("views", []))
+                     and self.entity_meta[k[0]]["MetadataId"].lower() not in whole_tables]
         if getattr(self, "app_id", None):
             expected.append(("app", self.app_id))
         missing = [n for n, i in expected if i and i.lower() not in in_solution]

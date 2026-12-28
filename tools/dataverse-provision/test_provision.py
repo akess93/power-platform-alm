@@ -34,6 +34,8 @@ class Resp:
 
 
 class FakeDataverse:
+    ENTITY_ROW = "00000000-0000-0000-0000-0000000e0000"
+
     def __init__(self):
         self.optionsets = {}
         self.entities = {"account": self._entity("account", "accounts", 1, "OrganizationOwned", "name", custom=False),
@@ -120,6 +122,10 @@ class FakeDataverse:
         if path.startswith("appmodules?"):
             v = re.search(r"eq '(.+?)'", path).group(1)
             return [a for a in self.apps if v in (a["uniquename"], a["name"])]
+        if path.startswith("entities?") and "entityid eq" in path:
+            oid = re.search(r"entityid eq (\S+)", path).group(1)
+            return [{"logicalname": ln} for ln, e in self.entities.items() if e["row_id"] == oid] or \
+                   ([{"logicalname": "entity"}] if oid == self.ENTITY_ROW else [])
         if path.startswith("entities?"):
             ln = re.search(r"logicalname eq '(.+?)'", path).group(1)
             e = self.entities.get(ln)
@@ -230,6 +236,10 @@ class FakeDataverse:
                 if c["@odata.type"].endswith(".entity"):
                     self.app_components.add(c["entityid"])
             return Resp()
+        if path == "RemoveAppComponents":
+            for c in body["Components"]:
+                self.app_components.discard(c["entityid"])
+            return Resp()
         if path == "PublishXml":
             return Resp()
         raise AssertionError("unexpected POST " + path)
@@ -321,6 +331,21 @@ class ProvisionTests(unittest.TestCase):
         self.fake.app_components.clear()
         rep = self.run_mode("apply")
         self.assertTrue(any(e.component.endswith(" tables") and e.status == "failed" for e in rep.entries))
+
+    def test_diagnose_and_repair_app(self):
+        self.run_mode("apply")
+        # Reproduce the broken DEV state: seven components that all point to the 'entity' table.
+        self.fake.app_components = {self.fake.ENTITY_ROW}
+        prov = pv.Provisioner(load_model(), self.fake, "plan")
+        writes = len(self.fake.writes)
+        rep = prov.run_app(repair=False)
+        self.assertEqual(len(self.fake.writes), writes, "diagnose must not write")
+        self.assertTrue(any("resolves to 'entity'" in e.detail for e in rep.entries))
+        rep = pv.Provisioner(load_model(), self.fake, "apply").run_app(repair=True)
+        self.assertFalse(rep.failed(), [e for e in rep.entries if e.status == "failed"])
+        rows = {e["row_id"] for e in self.fake.entities.values()}
+        self.assertEqual(len(self.fake.app_components), 7)
+        self.assertTrue(self.fake.app_components <= rows)
 
     def test_conflicting_column_is_not_changed(self):
         self.fake.entities["account"]["attributes"]["sundet_prospectscore"] = {"MetadataId": "x", "AttributeType": "String", "RequiredLevel": {"Value": "None"}}

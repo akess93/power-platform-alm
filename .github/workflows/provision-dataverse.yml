@@ -4,6 +4,8 @@
 # Kör manuellt: Actions > "Provision Dataverse (DEV)" > Run workflow.
 #   mode = plan   bara läsningar; rapporten visar vad som skulle skapas
 #   mode = apply  skapar det som saknas, rör aldrig befintliga komponenter eller poster
+#   mode = diagnose-app  bara läsningar: visar appens tabellkopplingar
+#   mode = repair-app    byter ut appens felaktiga tabellkopplingar, validerar och publicerar appen
 #
 # Skriver bara till DEV_ENVIRONMENT_URL.
 name: Provision Dataverse (DEV)
@@ -17,10 +19,10 @@ on:
         type: string
         default: provisioning/SundetProspectIntelligence/phase1.json
       mode:
-        description: "plan = torrkörning, apply = skapa i DEV"
+        description: "plan = torrkörning, apply = skapa i DEV, diagnose-app = läs appens tabellkopplingar, repair-app = rätta dem"
         required: true
         type: choice
-        options: [plan, apply]
+        options: [plan, apply, diagnose-app, repair-app]
         default: plan
       export_after:
         description: "Kör Export solution from DEV efter lyckad apply"

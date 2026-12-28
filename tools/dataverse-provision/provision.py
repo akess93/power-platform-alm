@@ -281,6 +281,16 @@ class Provisioner:
 
     # ---------------- run
 
+    def run_app(self, repair: bool) -> Report:
+        for name, fn in [("solution", self.verify_solution), ("diagnose", lambda: self.diagnose_app(repair))]:
+            print(f"\n=== {name} ===", flush=True)
+            try:
+                fn()
+            except ProvisionError as ex:
+                self.report.add(name, "(step)", "failed", str(ex))
+                break
+        return self.report
+
     def run(self) -> Report:
         steps = [
             ("solution", self.verify_solution),
@@ -979,6 +989,85 @@ class Provisioner:
         except ProvisionError as ex:
             self.report.add("app", unique, "failed", str(ex))
 
+    # ---------------- app diagnosis and repair (separate modes)
+
+    def app_tables(self) -> list[str]:
+        app = self.m["app"]
+        tables = [self.table(t) for g in app["navigation"] for t in g["tables"]] + [self.table(t) for t in app.get("extraTables", [])]
+        return list(dict.fromkeys(tables))
+
+    def app_components(self, app_id: str) -> list[dict]:
+        return self.dv.get_all(
+            "appmodulecomponents?$select=appmodulecomponentid,objectid,componenttype,rootcomponentbehavior"
+            f"&$filter=_appmoduleidunique_value eq {self.app_unique_id(app_id)}")
+
+    def resolve_entity_row(self, object_id: str) -> str:
+        rows = self.dv.get_all(f"entities?$select=logicalname&$filter=entityid eq {object_id}")
+        return rows[0]["logicalname"] if rows else "(no entity row)"
+
+    def diagnose_app(self, repair: bool) -> None:
+        """Read-only report of the app's table components; with repair=True, replace the wrong ones.
+
+        Repair only touches the app's table (componenttype 1) components: components whose object is not
+        one of the model's tables are removed, missing tables are added, then the app is validated and
+        published. Forms, views, the sitemap and all tables themselves are left as they are."""
+        unique = self.p(self.m["app"]["uniqueName"])
+        apps = self.dv.get_all(f"appmodules?$select=appmoduleid,uniquename&$filter=uniquename eq '{q(unique)}'")
+        if not apps:
+            raise ProvisionError(f"app {unique} not found")
+        app_id = apps[0]["appmoduleid"]
+        expected: dict[str, dict] = {}
+        for t in self.app_tables():
+            meta = self.load_entity(t)
+            if meta is None:
+                raise ProvisionError(f"table {t} missing")
+            expected[t] = {"metadata": meta["MetadataId"].lower(), "row": self.entity_row_id(t).lower()}
+            self.report.add("diagnose", t, "verified", f"MetadataId {expected[t]['metadata']}, entity row {expected[t]['row']}")
+        by_id = {v["metadata"]: t for t, v in expected.items()} | {v["row"]: t for t, v in expected.items()}
+        comps = self.app_components(app_id)
+        good, bad = set(), []
+        for c in comps:
+            if c["componenttype"] != CT_ENTITY:
+                self.report.add("diagnose", f"component type {c['componenttype']}", "reused", c["objectid"])
+                continue
+            oid = c["objectid"].lower()
+            if oid in by_id:
+                good.add(by_id[oid])
+                self.report.add("diagnose", f"table component {by_id[oid]}", "verified", oid)
+            else:
+                bad.append(c)
+                self.report.add("diagnose", "table component", "conflict",
+                                f"objectid {oid} resolves to '{self.resolve_entity_row(oid)}', not a model table")
+        missing = [t for t in expected if t not in good]
+        self.report.add("diagnose", unique, "conflict" if (bad or missing) else "verified",
+                        f"{len(good)} correct, {len(bad)} wrong, missing: {', '.join(missing) or 'none'}")
+        if not repair or not (bad or missing):
+            return
+        # ---- repair
+        self.report.entries = [e if e.status != "conflict" else Entry(e.step, e.component, "planned", e.detail) for e in self.report.entries]
+        if bad:
+            self.dv.post("RemoveAppComponents", {"AppId": app_id, "Components": [
+                {"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": c["objectid"]} for c in bad]})
+            self.report.add("repair", unique, "created", f"removed {len(bad)} wrong table components")
+        if missing:
+            self.dv.post("AddAppComponents", {"AppId": app_id, "Components": [
+                {"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": expected[t]["row"]} for t in missing]})
+            self.report.add("repair", unique, "created", "added " + ", ".join(missing))
+        after = {c["objectid"].lower() for c in self.app_components(app_id) if c["componenttype"] == CT_ENTITY}
+        still_missing = [t for t, v in expected.items() if v["row"] not in after and v["metadata"] not in after]
+        wrong_left = [o for o in after if o not in by_id]
+        if still_missing or wrong_left:
+            self.report.add("repair", unique, "failed",
+                            f"after repair: missing {', '.join(still_missing) or 'none'}; unknown components {len(wrong_left)}")
+            return
+        res = self.dv.get(f"ValidateApp(AppModuleId={app_id})")
+        issues = [i for i in res.get("AppValidationResponse", {}).get("ValidationIssueList", []) if i.get("ErrorType") == "Error"]
+        if issues:
+            self.report.add("repair", "ValidateApp", "failed", "; ".join(str(i.get("Message", "")) for i in issues))
+            return
+        self.dv.post("PublishXml", {"ParameterXml": f"<importexportxml><appmodules><appmodule>{app_id}</appmodule></appmodules></importexportxml>"})
+        self.report.add("repair", unique, "verified", f"{len(expected)} tables registered, app validated and published")
+
     # ---------------- 9. publish and validate
 
     def publish(self) -> None:
@@ -1043,7 +1132,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
     ap.add_argument("--env-url", required=True)
-    ap.add_argument("--mode", choices=["plan", "apply"], default="plan")
+    ap.add_argument("--mode", choices=["plan", "apply", "diagnose-app", "repair-app"], default="plan",
+                    help="diagnose-app: read-only check of the app's table components; repair-app: fix them")
     ap.add_argument("--report", help="write a markdown report to this file")
     args = ap.parse_args()
 
@@ -1055,8 +1145,11 @@ def main() -> int:
         return 2
 
     dv = Dataverse(args.env_url, os.environ["PP_TENANT_ID"], os.environ["PP_APP_ID"], os.environ["PP_CLIENT_SECRET"])
-    prov = Provisioner(model, dv, args.mode)
-    report = prov.run()
+    prov = Provisioner(model, dv, "apply" if args.mode in ("apply", "repair-app") else "plan")
+    if args.mode in ("diagnose-app", "repair-app"):
+        report = prov.run_app(repair=args.mode == "repair-app")
+    else:
+        report = prov.run()
     md = report.markdown(f"Dataverse provisioning ({args.mode}): {model['solution']['uniqueName']}")
     if args.report:
         with open(args.report, "w", encoding="utf-8") as fh:

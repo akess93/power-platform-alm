@@ -823,7 +823,14 @@ class Provisioner:
             row.append(self._cell(spec["displayName"], ctrl))
             added.append(attr)
         for sg in f.get("subgrids", []):
+            # Dataverse resolves the subgrid relationship by its exact SchemaName (case sensitive).
+            rel_name = self.p(sg["relationship"])
             if sg["id"] in present:
+                ctrl = next(c for c in root.iter("control") if c.get("id") == sg["id"])
+                rel = ctrl.find("./parameters/RelationshipName")
+                if rel is not None and rel.text != rel_name:
+                    rel.text = rel_name
+                    added.append(f"{sg['id']} (relationship name corrected)")
                 continue
             target = self.table(sg["table"])
             view_id = self.views.get((target, sg["view"]))
@@ -837,7 +844,7 @@ class Provisioner:
             srows = ET.SubElement(sec, "rows")
             ctrl = ET.Element("control", id=sg["id"], classid=CLASSID["subgrid"], disabled="false", indicationOfSubgrid="true")
             params = ET.SubElement(ctrl, "parameters")
-            for k, v in [("ViewId", "{" + view_id + "}"), ("IsUserView", "false"), ("RelationshipName", self.p(sg["relationship"]).lower()),
+            for k, v in [("ViewId", "{" + view_id + "}"), ("IsUserView", "false"), ("RelationshipName", rel_name),
                          ("TargetEntityType", target), ("AutoExpand", "Fixed"), ("EnableQuickFind", "false"),
                          ("EnableViewPicker", "false"), ("EnableJumpBar", "false"), ("ChartGridMode", "Grid"),
                          ("VisualizationId", ""), ("IsUserChart", "false"), ("EnableChartPicker", "false"),

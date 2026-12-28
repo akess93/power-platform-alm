@@ -27,6 +27,7 @@ av Claude, och pipelinen validerar och driftsätter dem.
 |---|---|---|
 | [Export solution from DEV](.github/workflows/export-solution.yml) | Manuellt | Exporterar unmanaged från DEV, packar upp till `solutions/<namn>/src` och öppnar en PR. |
 | [Validate solution (PR)](.github/workflows/pr-validate.yml) | PR mot `main` som ändrar `solutions/**` | Packar ändrade lösningar och importerar dem till BUILD. Fel i XML syns direkt i PR:en. |
+| [Provision Dataverse (DEV)](.github/workflows/provision-dataverse.yml) | Manuellt | Skapar tabeller, kolumner, val, relationer, vyer, formulärfält, app och startdata i DEV från en modell i [`provisioning/`](provisioning/README.md), och startar sedan exporten. |
 | [Release solution](.github/workflows/release.yml) | Push till `main` som ändrar `solutions/**`, eller manuellt | Bygger managed i BUILD, importerar unmanaged till DEV, managed till TEST och sedan PROD. |
 
 ## Läge med en enda sandbox

@@ -40,6 +40,15 @@ svara på svenska. Pipelinen beskrivs i [README.md](README.md).
 - **Cloud flows** ligger som JSON under `Workflows/`. Anslutningar ska gå via anslutningsreferenser,
   aldrig hårdkodade anslutningar.
 
+## Större datamodeller: provisionering i stället för handskriven XML
+
+När en lösning saknar befintliga komponenter att kopiera, eller när ändringen är många nya tabeller,
+kolumner, val och relationer: beskriv dem i en modell under `provisioning/<Lösningsnamn>/` (se
+[provisioning/README.md](provisioning/README.md)), testa med
+`python3 -m unittest tools/dataverse-provision/test_provision.py` och öppna en PR. Ägaren kör
+**Provision Dataverse (DEV)** (först `plan`, sedan `apply`), som skapar komponenterna i DEV och startar
+**Export solution from DEV**. Den exporterade källan blir sedan underlaget för vidare ändringar här.
+
 ## När något inte går via källkod
 
 Om ändringen är riskabel att handskriva (t.ex. komplex formulärlayout, affärsprocessflöden,

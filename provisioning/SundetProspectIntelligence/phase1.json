@@ -1,0 +1,300 @@
+{
+  "$comment": "Phase 1 data model for Sundet Prospect Intelligence. Names are written WITHOUT the publisher prefix: the provisioner adds '<prefix>_' to every custom table, column, choice, relationship and key. Names of standard tables/columns (account, statecode, createdon ...) are used as-is. Read by tools/dataverse-provision/provision.py.",
+  "solution": {
+    "uniqueName": "SundetProspectIntelligence",
+    "publisherUniqueName": "Sundet",
+    "expectedPrefix": "sundet"
+  },
+  "languageCode": 1033,
+
+  "globalChoices": [
+    {
+      "name": "ICP",
+      "displayName": "ICP",
+      "description": "Ideal Customer Profile classification of a prospect.",
+      "options": ["ICP1 - Local Direct Customer", "ICP2 - Microsoft Partner", "ICP3 - Enterprise", "ICP4 - Denmark", "No ICP", "Excluded"]
+    },
+    {
+      "name": "ProspectTier",
+      "displayName": "Prospect Tier",
+      "description": "Prioritization tier of a prospect.",
+      "options": ["A", "B", "C", "Excluded"]
+    },
+    {
+      "name": "ConfidenceLevel",
+      "displayName": "Confidence Level",
+      "description": "How well a data point is supported by evidence. Unknown contributes zero to data coverage.",
+      "options": ["Confirmed", "Indicated", "Unknown"]
+    },
+    {
+      "name": "ScoringDimension",
+      "displayName": "Scoring Dimension",
+      "description": "Dimension that a scoring parameter belongs to.",
+      "options": ["Customer Fit", "Relationship & Access", "Buying Readiness"]
+    },
+    {
+      "name": "ScoringParameter",
+      "displayName": "Scoring Parameter",
+      "description": "The nine parameters of the prospect scoring model.",
+      "options": ["ICP Match", "Microsoft Platform", "Geography", "Consulting Buyer", "Decision Maker", "Existing Relationship", "Business Need", "Timing", "Supplier Opportunity"]
+    },
+    {
+      "name": "SignalType",
+      "displayName": "Signal Type",
+      "description": "Category of a discovered buying signal or company event.",
+      "options": ["Job Posting", "Leadership Change", "Company Expansion", "CRM Initiative", "Procurement", "Partner Change", "Technology Change", "Business Growth", "Other"]
+    }
+  ],
+
+  "tables": [
+    {
+      "name": "ProspectAssessment",
+      "displayName": "Prospect Assessment",
+      "pluralName": "Prospect Assessments",
+      "description": "Stores historical prospect assessments, including ICP classification, scoring results, data coverage, model version, and assessment explanations.",
+      "ownership": "UserOwned",
+      "primaryName": { "displayName": "Name", "maxLength": 200 },
+      "columns": [
+        { "name": "ICP", "displayName": "ICP", "type": "choice", "globalChoice": "ICP", "required": true, "description": "Primary ICP classification at the time of the assessment." },
+        { "name": "UnderlyingICP", "displayName": "Underlying ICP", "type": "choice", "globalChoice": "ICP", "description": "Underlying classification, mainly relevant when the primary classification is ICP4 - Denmark." },
+        { "name": "TotalScore", "displayName": "Total Score", "type": "integer", "min": 0, "max": 100, "required": true, "description": "Total prospect score (0-100)." },
+        { "name": "Tier", "displayName": "Tier", "type": "choice", "globalChoice": "ProspectTier", "required": true, "description": "Tier derived from the total score at the time of the assessment." },
+        { "name": "DataCoverage", "displayName": "Data Coverage", "type": "integer", "min": 0, "max": 100, "required": true, "description": "Share of scoring parameters supported by evidence (0-100)." },
+        { "name": "AssessmentDate", "displayName": "Assessment Date", "type": "datetime", "required": true, "description": "When the assessment was performed." },
+        { "name": "ModelVersion", "displayName": "Model Version", "type": "text", "maxLength": 100, "required": true, "description": "Scoring model version (Scoring Rule model version) used for this assessment." },
+        { "name": "AssessmentSummary", "displayName": "Assessment Summary", "type": "memo", "maxLength": 10000, "description": "Explanation of the assessment result." },
+        { "name": "AssessmentStatus", "displayName": "Assessment Status", "type": "choice", "options": ["Draft", "Completed", "Failed"], "default": "Draft", "required": true, "description": "Completed assessments are historical snapshots and must not be modified by later scoring runs." },
+        { "name": "AssessmentSource", "displayName": "Assessment Source", "type": "choice", "options": ["Manual", "Scheduled", "Monitoring", "Agent"], "description": "What triggered the assessment." },
+        { "name": "PreviousScore", "displayName": "Previous Score", "type": "integer", "min": 0, "max": 100, "description": "Total score of the previous completed assessment." },
+        { "name": "ScoreChange", "displayName": "Score Change", "type": "integer", "min": -100, "max": 100, "description": "Total Score minus Previous Score. May be negative." }
+      ]
+    },
+    {
+      "name": "ScoreDetail",
+      "displayName": "Score Detail",
+      "pluralName": "Score Details",
+      "description": "Stores individual scoring components, supporting transparent, explainable, and auditable prospect assessments.",
+      "ownership": "UserOwned",
+      "primaryName": { "displayName": "Name", "maxLength": 200 },
+      "columns": [
+        { "name": "Parameter", "displayName": "Parameter", "type": "choice", "globalChoice": "ScoringParameter", "required": true, "description": "Scoring parameter that this detail scores." },
+        { "name": "Score", "displayName": "Score", "type": "integer", "min": 0, "max": 100, "required": true, "description": "Points awarded. Must be between 0 and Max Score (enforced by the scoring process)." },
+        { "name": "MaxScore", "displayName": "Max Score", "type": "integer", "min": 0, "max": 100, "required": true, "description": "Maximum points for the parameter, copied from the scoring rule at assessment time." },
+        { "name": "Confidence", "displayName": "Confidence", "type": "choice", "globalChoice": "ConfidenceLevel", "required": true, "description": "Evidence confidence. Unknown contributes zero to data coverage." },
+        { "name": "Justification", "displayName": "Justification", "type": "memo", "maxLength": 10000, "description": "Why the score was given." },
+        { "name": "Source", "displayName": "Source", "type": "text", "maxLength": 200, "description": "Name of the evidence source." },
+        { "name": "SourceURL", "displayName": "Source URL", "type": "url", "maxLength": 2000, "description": "Link to the evidence." },
+        { "name": "SourceDate", "displayName": "Source Date", "type": "date", "description": "Date of the evidence." },
+        { "name": "ManuallyLocked", "displayName": "Manually Locked", "type": "boolean", "default": false, "required": true, "description": "When Yes, future scoring processes must not change this score detail." }
+      ],
+      "alternateKeys": [
+        { "name": "AssessmentParameterKey", "displayName": "Assessment and Parameter", "columns": ["Assessment", "Parameter"] }
+      ]
+    },
+    {
+      "name": "Signal",
+      "displayName": "Signal",
+      "pluralName": "Signals",
+      "description": "Stores discovered buying signals and company intelligence used for prospect monitoring, scoring, and prioritization.",
+      "ownership": "UserOwned",
+      "primaryName": { "displayName": "Name", "maxLength": 200 },
+      "columns": [
+        { "name": "SignalType", "displayName": "Signal Type", "type": "choice", "globalChoice": "SignalType", "required": true, "description": "Category of the signal." },
+        { "name": "Description", "displayName": "Description", "type": "memo", "maxLength": 10000, "description": "Description of the signal." },
+        { "name": "Source", "displayName": "Source", "type": "text", "maxLength": 200, "description": "Original source of the signal." },
+        { "name": "SourceURL", "displayName": "Source URL", "type": "url", "maxLength": 2000, "description": "Link to the original source." },
+        { "name": "EventDate", "displayName": "Event Date", "type": "date", "description": "When the event happened." },
+        { "name": "DetectedDate", "displayName": "Detected Date", "type": "datetime", "required": true, "description": "When the signal was discovered." },
+        { "name": "RawData", "displayName": "Raw Data", "type": "memo", "maxLength": 1048576, "description": "Original payload as retrieved from the source." },
+        { "name": "Confidence", "displayName": "Confidence", "type": "choice", "globalChoice": "ConfidenceLevel", "description": "Confidence that the signal is accurate." },
+        { "name": "Processed", "displayName": "Processed", "type": "boolean", "default": false, "required": true, "description": "Whether the signal has been used in scoring or monitoring." },
+        { "name": "DeduplicationKey", "displayName": "Deduplication Key", "type": "text", "maxLength": 200, "description": "Deterministic key for the event (for example a hash of account, signal type, source URL and event date). Unique, so the same event is not stored twice." }
+      ],
+      "alternateKeys": [
+        { "name": "DeduplicationKey_Key", "displayName": "Deduplication Key", "columns": ["DeduplicationKey"] }
+      ]
+    },
+    {
+      "name": "ScoringRule",
+      "displayName": "Scoring Rule",
+      "pluralName": "Scoring Rules",
+      "description": "Defines configurable scoring parameters, maximum points, scoring dimensions, and model versions.",
+      "ownership": "OrganizationOwned",
+      "primaryName": { "displayName": "Name", "maxLength": 200 },
+      "columns": [
+        { "name": "Parameter", "displayName": "Parameter", "type": "choice", "globalChoice": "ScoringParameter", "required": true, "description": "Scoring parameter." },
+        { "name": "Dimension", "displayName": "Dimension", "type": "choice", "globalChoice": "ScoringDimension", "required": true, "description": "Dimension the parameter belongs to." },
+        { "name": "MaxScore", "displayName": "Max Score", "type": "integer", "min": 0, "max": 100, "required": true, "description": "Maximum points. The sum for an active model version must be 100." },
+        { "name": "ModelVersion", "displayName": "Model Version", "type": "text", "maxLength": 100, "required": true, "description": "Scoring model version. Changed weights must be stored as a new model version." },
+        { "name": "Active", "displayName": "Active", "type": "boolean", "default": true, "required": true, "description": "Whether the rule belongs to a model version that may be used for new assessments." },
+        { "name": "Description", "displayName": "Description", "type": "memo", "maxLength": 4000, "description": "How the parameter is scored." },
+        { "name": "EffectiveFrom", "displayName": "Effective From", "type": "date", "description": "First day the rule applies." },
+        { "name": "EffectiveTo", "displayName": "Effective To", "type": "date", "description": "Last day the rule applies." }
+      ],
+      "alternateKeys": [
+        { "name": "ParameterModelVersionKey", "displayName": "Parameter and Model Version", "columns": ["Parameter", "ModelVersion"] }
+      ]
+    },
+    {
+      "name": "Configuration",
+      "displayName": "Configuration",
+      "pluralName": "Configurations",
+      "description": "Stores configurable platform settings controlling prospect qualification, monitoring, automation, and agent behavior.",
+      "ownership": "OrganizationOwned",
+      "primaryName": { "displayName": "Name", "maxLength": 200 },
+      "columns": [
+        { "name": "ConfigurationKey", "displayName": "Configuration Key", "type": "text", "maxLength": 100, "required": true, "description": "Unique key read by flows and agents." },
+        { "name": "Value", "displayName": "Value", "type": "text", "maxLength": 1000, "required": true, "description": "Setting value. Never store passwords, API keys or secrets here." },
+        { "name": "Category", "displayName": "Category", "type": "choice", "options": ["Scoring", "Monitoring", "Agent", "System"], "required": true, "description": "Setting category." },
+        { "name": "Description", "displayName": "Description", "type": "memo", "maxLength": 4000, "description": "What the setting controls and its allowed values." },
+        { "name": "Active", "displayName": "Active", "type": "boolean", "default": true, "required": true, "description": "Inactive settings must be ignored by consumers." }
+      ],
+      "alternateKeys": [
+        { "name": "ConfigurationKey_Key", "displayName": "Configuration Key", "columns": ["ConfigurationKey"] }
+      ]
+    }
+  ],
+
+  "existingTables": [
+    {
+      "logicalName": "account",
+      "columns": [
+        { "name": "ProspectICP", "displayName": "Prospect ICP", "type": "choice", "globalChoice": "ICP", "description": "ICP from the latest completed assessment." },
+        { "name": "ProspectScore", "displayName": "Prospect Score", "type": "integer", "min": 0, "max": 100, "description": "Total score from the latest completed assessment (0-100)." },
+        { "name": "ProspectTier", "displayName": "Prospect Tier", "type": "choice", "globalChoice": "ProspectTier", "description": "Current tier. Not overwritten by scoring when Manual Tier Override is Yes." },
+        { "name": "DataCoverage", "displayName": "Data Coverage", "type": "integer", "min": 0, "max": 100, "description": "Data coverage from the latest completed assessment (0-100)." },
+        { "name": "LastAssessmentDate", "displayName": "Last Assessment Date", "type": "datetime", "description": "Date of the latest completed assessment." },
+        { "name": "PreviousScore", "displayName": "Previous Score", "type": "integer", "min": 0, "max": 100, "description": "Score before the latest completed assessment." },
+        { "name": "ScoreChange", "displayName": "Score Change", "type": "integer", "min": -100, "max": 100, "description": "Change in score from the previous assessment. May be negative." },
+        { "name": "ManualTierOverride", "displayName": "Manual Tier Override", "type": "boolean", "default": false, "description": "When Yes, Prospect Tier is set manually and must not be overwritten by scoring." },
+        { "name": "RequiresManualReview", "displayName": "Requires Manual Review", "type": "boolean", "default": false, "description": "Flags the account for manual review." }
+      ]
+    }
+  ],
+
+  "relationships": [
+    {
+      "name": "account_ProspectAssessment",
+      "referenced": "account",
+      "referencing": "ProspectAssessment",
+      "lookup": { "name": "Account", "displayName": "Account", "required": true, "description": "Assessed account." },
+      "delete": "Restrict"
+    },
+    {
+      "name": "account_Signal",
+      "referenced": "account",
+      "referencing": "Signal",
+      "lookup": { "name": "Account", "displayName": "Account", "required": true, "description": "Account the signal concerns." },
+      "delete": "Restrict"
+    },
+    {
+      "name": "ProspectAssessment_ScoreDetail",
+      "referenced": "ProspectAssessment",
+      "referencing": "ScoreDetail",
+      "lookup": { "name": "Assessment", "displayName": "Assessment", "required": true, "description": "Assessment the score detail belongs to." },
+      "delete": "Restrict"
+    },
+    {
+      "name": "ScoringRule_ScoreDetail",
+      "referenced": "ScoringRule",
+      "referencing": "ScoreDetail",
+      "lookup": { "name": "ScoringRule", "displayName": "Scoring Rule", "description": "Scoring rule (and thereby model version) used for this score detail." },
+      "delete": "Restrict"
+    },
+    {
+      "name": "ProspectAssessment_account_LatestAssessment",
+      "referenced": "ProspectAssessment",
+      "referencing": "account",
+      "lookup": { "name": "LatestAssessment", "displayName": "Latest Assessment", "description": "Latest completed prospect assessment." },
+      "delete": "RemoveLink"
+    }
+  ],
+
+  "views": [
+    { "table": "ProspectAssessment", "name": "All Prospect Assessments", "columns": ["Name", "Account", "ICP", "TotalScore", "Tier", "DataCoverage", "AssessmentStatus", "AssessmentDate", "ModelVersion"], "filters": [["statecode", "eq", "0"]], "order": [["AssessmentDate", true]] },
+    { "table": "ProspectAssessment", "name": "Latest Assessments", "description": "Assessments that are the Latest Assessment of their account.", "columns": ["Account", "ICP", "TotalScore", "Tier", "DataCoverage", "AssessmentDate", "ModelVersion"], "filters": [["statecode", "eq", "0"]], "links": [{ "table": "account", "from": "LatestAssessment", "to": "$id" }], "order": [["TotalScore", true]] },
+    { "table": "ProspectAssessment", "name": "Assessments by Tier", "columns": ["Tier", "TotalScore", "Account", "ICP", "DataCoverage", "AssessmentStatus", "AssessmentDate"], "filters": [["statecode", "eq", "0"]], "order": [["Tier", false], ["TotalScore", true]] },
+
+    { "table": "ScoreDetail", "name": "All Score Details", "columns": ["Parameter", "Score", "MaxScore", "Confidence", "ManuallyLocked", "Source", "Assessment"], "filters": [["statecode", "eq", "0"]], "order": [["Parameter", false]] },
+
+    { "table": "Signal", "name": "All Signals", "columns": ["Name", "Account", "SignalType", "Confidence", "EventDate", "DetectedDate", "Processed"], "filters": [["statecode", "eq", "0"]], "order": [["DetectedDate", true]] },
+    { "table": "Signal", "name": "Recent Signals", "description": "Signals detected in the last 30 days.", "columns": ["Name", "Account", "SignalType", "Confidence", "EventDate", "DetectedDate"], "filters": [["statecode", "eq", "0"], ["DetectedDate", "last-x-days", "30"]], "order": [["DetectedDate", true]] },
+    { "table": "Signal", "name": "Unprocessed Signals", "columns": ["Name", "Account", "SignalType", "Confidence", "DetectedDate"], "filters": [["statecode", "eq", "0"], ["Processed", "eq", "0"]], "order": [["DetectedDate", false]] },
+
+    { "table": "ScoringRule", "name": "Active Scoring Rules", "columns": ["Name", "Parameter", "Dimension", "MaxScore", "ModelVersion", "EffectiveFrom", "EffectiveTo"], "filters": [["statecode", "eq", "0"], ["Active", "eq", "1"]], "order": [["ModelVersion", true], ["Parameter", false]] },
+    { "table": "ScoringRule", "name": "All Scoring Rules", "columns": ["Name", "Parameter", "Dimension", "MaxScore", "ModelVersion", "Active", "EffectiveFrom", "EffectiveTo"], "filters": [], "order": [["ModelVersion", true], ["Parameter", false]] },
+
+    { "table": "Configuration", "name": "Active Configuration", "columns": ["ConfigurationKey", "Value", "Category", "Description"], "filters": [["statecode", "eq", "0"], ["Active", "eq", "1"]], "order": [["Category", false], ["ConfigurationKey", false]] },
+    { "table": "Configuration", "name": "Scoring Configuration", "columns": ["ConfigurationKey", "Value", "Active", "Description"], "filters": [["statecode", "eq", "0"], ["Category", "eq", "choice:Scoring"]], "order": [["ConfigurationKey", false]] },
+    { "table": "Configuration", "name": "Monitoring Configuration", "columns": ["ConfigurationKey", "Value", "Active", "Description"], "filters": [["statecode", "eq", "0"], ["Category", "eq", "choice:Monitoring"]], "order": [["ConfigurationKey", false]] },
+    { "table": "Configuration", "name": "Agent Configuration", "columns": ["ConfigurationKey", "Value", "Active", "Description"], "filters": [["statecode", "eq", "0"], ["Category", "eq", "choice:Agent"]], "order": [["ConfigurationKey", false]] }
+  ],
+
+  "forms": [
+    {
+      "table": "ProspectAssessment",
+      "fields": ["Account", "ICP", "UnderlyingICP", "TotalScore", "Tier", "DataCoverage", "AssessmentDate", "ModelVersion", "AssessmentStatus", "AssessmentSource", "PreviousScore", "ScoreChange", "AssessmentSummary"],
+      "subgrids": [{ "id": "ScoreDetails", "label": "Score Details", "table": "ScoreDetail", "relationship": "ProspectAssessment_ScoreDetail", "view": "All Score Details" }]
+    },
+    {
+      "table": "ScoreDetail",
+      "fields": ["Assessment", "ScoringRule", "Parameter", "Score", "MaxScore", "Confidence", "ManuallyLocked", "Justification", "Source", "SourceURL", "SourceDate"]
+    },
+    {
+      "table": "Signal",
+      "fields": ["Account", "SignalType", "Description", "Source", "SourceURL", "EventDate", "DetectedDate", "Confidence", "Processed", "DeduplicationKey", "RawData"]
+    },
+    {
+      "table": "ScoringRule",
+      "fields": ["Parameter", "Dimension", "MaxScore", "ModelVersion", "Active", "EffectiveFrom", "EffectiveTo", "Description"]
+    },
+    {
+      "table": "Configuration",
+      "fields": ["ConfigurationKey", "Value", "Category", "Active", "Description"]
+    }
+  ],
+
+  "app": {
+    "uniqueName": "SundetProspectIntelligence",
+    "displayName": "Sundet Prospect Intelligence",
+    "description": "Prospect intelligence: ICP classification, scoring, assessments and buying signals.",
+    "extraTables": ["ScoreDetail"],
+    "navigation": [
+      { "id": "Prospecting", "title": "Prospecting", "tables": ["account", "contact", "ProspectAssessment", "Signal"] },
+      { "id": "Administration", "title": "Administration", "tables": ["ScoringRule", "Configuration"] }
+    ]
+  },
+
+  "data": [
+    {
+      "table": "ScoringRule",
+      "matchOn": ["Parameter", "ModelVersion"],
+      "records": [
+        { "Name": "v1 - ICP Match", "Parameter": "choice:ICP Match", "Dimension": "choice:Customer Fit", "MaxScore": 15, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Microsoft Platform", "Parameter": "choice:Microsoft Platform", "Dimension": "choice:Customer Fit", "MaxScore": 10, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Geography", "Parameter": "choice:Geography", "Dimension": "choice:Customer Fit", "MaxScore": 10, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Consulting Buyer", "Parameter": "choice:Consulting Buyer", "Dimension": "choice:Customer Fit", "MaxScore": 5, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Decision Maker", "Parameter": "choice:Decision Maker", "Dimension": "choice:Relationship & Access", "MaxScore": 10, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Existing Relationship", "Parameter": "choice:Existing Relationship", "Dimension": "choice:Relationship & Access", "MaxScore": 10, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Business Need", "Parameter": "choice:Business Need", "Dimension": "choice:Buying Readiness", "MaxScore": 15, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Timing", "Parameter": "choice:Timing", "Dimension": "choice:Buying Readiness", "MaxScore": 10, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" },
+        { "Name": "v1 - Supplier Opportunity", "Parameter": "choice:Supplier Opportunity", "Dimension": "choice:Buying Readiness", "MaxScore": 15, "ModelVersion": "v1", "Active": true, "EffectiveFrom": "2026-11-13" }
+      ],
+      "checks": [{ "type": "sum", "column": "MaxScore", "groupBy": "ModelVersion", "equals": 100 }]
+    },
+    {
+      "table": "Configuration",
+      "matchOn": ["ConfigurationKey"],
+      "records": [
+        { "Name": "Tier A threshold", "ConfigurationKey": "TierAThreshold", "Value": "70", "Category": "choice:Scoring", "Active": true, "Description": "Minimum total score for tier A (integer 0-100)." },
+        { "Name": "Tier B threshold", "ConfigurationKey": "TierBThreshold", "Value": "50", "Category": "choice:Scoring", "Active": true, "Description": "Minimum total score for tier B (integer 0-100, lower than TierAThreshold)." },
+        { "Name": "Score change alert threshold", "ConfigurationKey": "ScoreChangeAlertThreshold", "Value": "10", "Category": "choice:Monitoring", "Active": true, "Description": "Absolute score change that triggers an alert (integer)." },
+        { "Name": "Monitoring frequency tier A", "ConfigurationKey": "MonitoringFrequencyA", "Value": "Daily", "Category": "choice:Monitoring", "Active": true, "Description": "Daily | TwiceWeekly | Weekly" },
+        { "Name": "Monitoring frequency tier B", "ConfigurationKey": "MonitoringFrequencyB", "Value": "TwiceWeekly", "Category": "choice:Monitoring", "Active": true, "Description": "Daily | TwiceWeekly | Weekly" },
+        { "Name": "Monitoring frequency tier C", "ConfigurationKey": "MonitoringFrequencyC", "Value": "Weekly", "Category": "choice:Monitoring", "Active": true, "Description": "Daily | TwiceWeekly | Weekly" },
+        { "Name": "Max contacts per account", "ConfigurationKey": "MaxContactsPerAccount", "Value": "10", "Category": "choice:Agent", "Active": true, "Description": "Maximum number of contacts an agent may research per account (integer)." },
+        { "Name": "Active scoring model version", "ConfigurationKey": "ActiveScoringModelVersion", "Value": "v1", "Category": "choice:Scoring", "Active": true, "Description": "Scoring Rule model version used for new assessments." }
+      ]
+    }
+  ]
+}

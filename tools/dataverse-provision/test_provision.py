@@ -47,6 +47,8 @@ class FakeDataverse:
         self.solution_components = set()
         self.writes = []
         self.otc = 10000
+        self.whole_tables = set()
+        self.view_ids = set()
 
     @staticmethod
     def _entity(logical, set_name, otc, ownership, primary, custom=True):
@@ -108,6 +110,7 @@ class FakeDataverse:
             t = re.search(r"returnedtypecode eq '(.+?)'", path).group(1)
             return [q for q in self.savedqueries if q["returnedtypecode"] == t]
         if path.startswith("systemforms?"):
+            assert "createdon" not in path, "systemform has no createdon property"
             t = re.search(r"objecttypecode eq '(.+?)'", path).group(1)
             return [f for f in self.forms if f["objecttypecode"] == t]
         if path.startswith("appmodules?"):
@@ -116,7 +119,8 @@ class FakeDataverse:
         if path.startswith("sitemaps?"):
             return []
         if path.startswith("solutioncomponents?"):
-            return [{"objectid": i, "componenttype": 0} for i in self.solution_components]
+            return [{"objectid": i, "componenttype": 1 if i in self.whole_tables else 0, "rootcomponentbehavior": 0}
+                    for i in self.solution_components if i not in self.view_ids]
         raise AssertionError("unexpected GET ALL " + path)
 
     # ------------------------------------------------------------- writes
@@ -137,7 +141,8 @@ class FakeDataverse:
             self.otc += 1
             e = self._entity(logical, logical + "s", self.otc, body["OwnershipType"], "sundet_name")
             e["meta"]["MetadataId"] = new_id
-            e["attributes"]["sundet_name"] = {"MetadataId": str(uuid.uuid4()), "AttributeType": "String", "RequiredLevel": body["Attributes"][0]["RequiredLevel"]}
+            # Like the real platform: the primary name column ignores the requested RequiredLevel.
+            e["attributes"]["sundet_name"] = {"MetadataId": str(uuid.uuid4()), "AttributeType": "String", "RequiredLevel": {"Value": "None"}}
             for sys_attr in ("statecode", "createdon", "ownerid"):
                 e["attributes"][sys_attr] = {"MetadataId": str(uuid.uuid4()), "AttributeType": "State", "RequiredLevel": {"Value": "SystemRequired"}}
             self.entities[logical] = e
@@ -146,6 +151,7 @@ class FakeDataverse:
             self.savedqueries.append({"savedqueryid": str(uuid.uuid4()), "name": "Active " + body["DisplayCollectionName"]["LocalizedLabels"][0]["Label"],
                                       "returnedtypecode": logical, "querytype": 0, "isdefault": True})
             self.solution_components.add(new_id)
+            self.whole_tables.add(new_id)
             return Resp(new_id)
         m = re.match(r"EntityDefinitions\(LogicalName='(.+?)'\)/Attributes", path)
         if m:
@@ -186,6 +192,7 @@ class FakeDataverse:
                         assert el.get(a) in known or el.get(a).endswith("id"), el.get(a)
             ET.fromstring(body["layoutxml"])
             self.savedqueries.append(dict(body, savedqueryid=new_id))
+            self.view_ids.add(new_id)
             return Resp(new_id)
         if path in self.entity_sets():
             self.records.setdefault(path, []).append(body)
@@ -204,6 +211,13 @@ class FakeDataverse:
         if path in ("AddAppComponents", "PublishAllXml", "PublishXml"):
             return Resp()
         raise AssertionError("unexpected POST " + path)
+
+    def put(self, path, body, solution=None):
+        self.writes.append(("PUT", path))
+        m = re.match(r"EntityDefinitions\(LogicalName='(.+?)'\)/Attributes\(LogicalName='(.+?)'\)$", path)
+        assert body["@odata.type"] == "Microsoft.Dynamics.CRM.StringAttributeMetadata"
+        self.entities[m.group(1)]["attributes"][m.group(2)]["RequiredLevel"] = body["RequiredLevel"]
+        return Resp()
 
     def patch(self, path, body, solution=None):
         self.writes.append(("PATCH", path))

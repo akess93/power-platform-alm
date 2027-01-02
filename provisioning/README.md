@@ -33,6 +33,10 @@ miljö som ska ha den, eller flytta datan med Configuration Migration Tool.
 - Val-värden blir `<publisherns option value prefix> * 10000 + index`, t.ex. 960460000, 960460001 … i ordningen i modellen.
   Lägg därför bara till nya alternativ i slutet av en lista.
 - Skriptet kan köras om hur många gånger som helst.
+- Modellstyrda appar skapas inte av skriptet. När en app byggdes via `AddAppComponents` fick den en extra
+  koppling till systemtabellen *entity*, som varken `RemoveAppComponents` eller appdesignern kunde ta bort.
+  Bygg appen i appdesignern. `mode = diagnose-app` visar appens tabellkopplingar utan att ändra något.
+- Tar du bort en app ligger dess sitemap kvar och blockerar det unika namnet. Ta bort den under *Site maps*.
 
 ## Modellformat
 
@@ -49,7 +53,7 @@ Namn skrivs **utan** prefix. Skriptet lägger till `<prefix>_` på egna tabeller
 | `relationships` | 1:N med `referenced`, `referencing`, `lookup` (kolumnen som skapas) och `delete` (`Restrict`, `RemoveLink`, `Cascade`) |
 | `views` | `table`, `name`, `columns`, `filters` (`[kolumn, operator, värde]`, `choice:<etikett>` för val), `order` (`[kolumn, fallande]`), `links` |
 | `forms` | `table`, `fields`, `subgrids` |
-| `app` | modellstyrd app med `navigation` (grupper med tabeller) |
+| `app` | modellstyrd app med `navigation` (grupper med tabeller). Appen byggs i appdesignern. Skriptet skapar den inte, utan kontrollerar bara att exakt modellens tabeller finns i appen. |
 | `data` | `table`, `matchOn`, `records` och valfria `checks` (t.ex. att `MaxScore` summerar till 100 per modellversion) |
 
 ## Test

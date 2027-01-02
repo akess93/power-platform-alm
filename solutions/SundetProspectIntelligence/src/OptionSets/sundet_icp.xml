@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="sundet_icp" localizedName="ICP" description="Ideal Customer Profile classification of a prospect." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="ICP" languagecode="1033" />
+  </displaynames>
+  <Descriptions>
+    <Description description="Ideal Customer Profile classification of a prospect." languagecode="1033" />
+  </Descriptions>
+  <options>
+    <option value="960460000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="ICP1 - Local Direct Customer" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="ICP2 - Microsoft Partner" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="ICP3 - Enterprise" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460003" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="ICP4 - Denmark" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460004" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="No ICP" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460005" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Excluded" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

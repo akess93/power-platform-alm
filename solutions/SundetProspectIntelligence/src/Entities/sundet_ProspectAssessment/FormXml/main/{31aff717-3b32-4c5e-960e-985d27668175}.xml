@@ -1,0 +1,199 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{31aff717-3b32-4c5e-960e-985d27668175}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{3E2FB167-AE47-47A9-86CB-0E0F2043C0CE}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{28B05B25-9323-4A43-9F7B-68C713171A1F}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{C004C0A5-8D49-451C-80CF-0A2FFDB96B53}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{73423708-AB4F-40B3-A066-B1EEB15442A6}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{40772017-d039-485b-b343-a40b9d81985a}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Account" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_account" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="sundet_account" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{9ed8285d-995b-4787-8251-8ac93915c1c5}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="ICP" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_icp" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_icp" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{aa6601a9-f24e-4804-8d9c-e7d75ff83561}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Underlying ICP" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_underlyingicp" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_underlyingicp" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{00d69fdc-d524-4b4f-9510-6bfc010b8cb1}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Total Score" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_totalscore" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="sundet_totalscore" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b017d027-12c7-443f-a45a-9b44c09e53f1}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Tier" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_tier" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_tier" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{73fefae8-66a6-4f1a-aa68-a66706e27b39}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Data Coverage" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_datacoverage" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="sundet_datacoverage" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1acf37d2-dda2-45a5-b506-2ebc77957c2e}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Assessment Date" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_assessmentdate" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="sundet_assessmentdate" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{f5d6ea8d-86bb-4c6d-b5f1-6a581f65151c}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Model Version" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_modelversion" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_modelversion" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{64b387aa-0883-4dc7-bb60-a3bd8e1838b4}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Assessment Status" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_assessmentstatus" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_assessmentstatus" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7c25bea9-1f2e-4a01-8fcc-d470fdcead4b}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Assessment Source" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_assessmentsource" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_assessmentsource" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{97db57e2-adfc-4ea6-a5b1-518399b4b003}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Previous Score" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_previousscore" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="sundet_previousscore" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{9c1d4d84-e10e-47f7-b669-43c6f3fe477a}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Score Change" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_scorechange" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="sundet_scorechange" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b9f2b8da-d645-4b1e-bcd3-8594d8ba57f6}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Assessment Summary" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_assessmentsummary" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="sundet_assessmentsummary" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="ScoreDetails_section" showlabel="true" showbar="false" id="{38451fe1-27c2-47db-894b-b16d89460ae5}" IsUserDefined="0" columns="1">
+                  <labels>
+                    <label description="Score Details" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{33781689-911e-4aaa-be48-042e70ca729b}" showlabel="true" locklevel="0" rowspan="10" colspan="1" auto="false">
+                        <labels>
+                          <label description="Score Details" languagecode="1033" />
+                        </labels>
+                        <control id="ScoreDetails" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}" disabled="false" indicationOfSubgrid="true">
+                          <parameters>
+                            <ViewId>{adcf6058-c902-f211-b017-7c1e522a1ae3}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>sundet_ProspectAssessment_ScoreDetail</RelationshipName>
+                            <TargetEntityType>sundet_scoredetail</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <ChartGridMode>Grid</ChartGridMode>
+                            <VisualizationId />
+                            <IsUserChart>false</IsUserChart>
+                            <EnableChartPicker>false</EnableChartPicker>
+                            <RecordsPerPage>10</RecordsPerPage>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{c3aaf121-20fb-426e-a370-1c462de148fa}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="sundet_name" select="1" icon="1" preview="1">
+        <row name="result" id="sundet_scoringruleid">
+          <cell name="sundet_name" width="300" />
+          <cell name="sundet_parameter" width="150" />
+          <cell name="sundet_dimension" width="150" />
+          <cell name="sundet_maxscore" width="150" />
+          <cell name="sundet_modelversion" width="150" />
+          <cell name="sundet_effectivefrom" width="150" />
+          <cell name="sundet_effectiveto" width="150" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical" distinct="false" output-format="xml-platform">
+        <entity name="sundet_scoringrule">
+          <attribute name="sundet_scoringruleid" />
+          <attribute name="sundet_name" />
+          <attribute name="sundet_parameter" />
+          <attribute name="sundet_dimension" />
+          <attribute name="sundet_maxscore" />
+          <attribute name="sundet_modelversion" />
+          <attribute name="sundet_effectivefrom" />
+          <attribute name="sundet_effectiveto" />
+          <order attribute="sundet_modelversion" descending="true" />
+          <order attribute="sundet_parameter" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+            <condition attribute="sundet_active" operator="eq" value="1" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Active Scoring Rules" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

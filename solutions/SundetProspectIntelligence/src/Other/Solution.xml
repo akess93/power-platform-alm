@@ -6,7 +6,7 @@
       <LocalizedName description="Sundet Prospect Intelligence" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
-    <Version>1.0.0.0</Version>
+    <Version>1.1.0.0</Version>
     <Managed>0</Managed>
     <Publisher>
       <UniqueName>Sundet</UniqueName>
@@ -79,7 +79,35 @@
         </Address>
       </Addresses>
     </Publisher>
-    <RootComponents />
-    <MissingDependencies />
+    <RootComponents>
+      <RootComponent type="1" schemaName="account" behavior="1" />
+      <RootComponent type="1" schemaName="sundet_configuration" behavior="0" />
+      <RootComponent type="1" schemaName="sundet_prospectassessment" behavior="0" />
+      <RootComponent type="1" schemaName="sundet_scoredetail" behavior="0" />
+      <RootComponent type="1" schemaName="sundet_scoringrule" behavior="0" />
+      <RootComponent type="1" schemaName="sundet_signal" behavior="0" />
+      <RootComponent type="62" schemaName="sundet_SundetProspectIntelligence" behavior="0" />
+      <RootComponent type="80" schemaName="sundet_SundetProspectIntelligence" behavior="0" />
+      <RootComponent type="9" schemaName="sundet_confidencelevel" behavior="0" />
+      <RootComponent type="9" schemaName="sundet_icp" behavior="0" />
+      <RootComponent type="9" schemaName="sundet_prospecttier" behavior="0" />
+      <RootComponent type="9" schemaName="sundet_scoringdimension" behavior="0" />
+      <RootComponent type="9" schemaName="sundet_scoringparameter" behavior="0" />
+      <RootComponent type="9" schemaName="sundet_signaltype" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="61" schemaName="msdyn_/Images/AppModule_Default_Icon.png" displayName="msdyn_/Images/AppModule_Default_Icon.png" solution="AppModuleWebResources (2.5)">
+          <package appName="AppModule Web Resources Package" version="2.5">AppModuleWebResources (2.5)</package>
+        </Required>
+        <Dependent type="80" schemaName="sundet_SundetProspectIntelligence" displayName="Sundet Prospect Intelligence" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
+          <package appName="PowerAppsAppFramework Package" version="1.0.0.30">PowerAppsAppFramework_Anchor (1.0.0.30)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=sundet_SundetProspectIntelligence,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="sundet_SundetProspectIntelligence" id.settingdefinitionid.uniquename="AppChannel" />
+      </MissingDependency>
+    </MissingDependencies>
   </SolutionManifest>
 </ImportExportXml>

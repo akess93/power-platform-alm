@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="2a21e9db-e506-f211-b015-7ced8d95aabc">
+  <appmoduleuniquename>sundet_SundetProspectIntelligence</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>sundet_SundetProspectIntelligence</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_sundet_SundetProspectIntelligence</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

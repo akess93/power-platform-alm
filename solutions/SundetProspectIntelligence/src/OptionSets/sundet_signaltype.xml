@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="sundet_signaltype" localizedName="Signal Type" description="Category of a discovered buying signal or company event." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="Signal Type" languagecode="1033" />
+  </displaynames>
+  <Descriptions>
+    <Description description="Category of a discovered buying signal or company event." languagecode="1033" />
+  </Descriptions>
+  <options>
+    <option value="960460000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Job Posting" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Leadership Change" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Company Expansion" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460003" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="CRM Initiative" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460004" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Procurement" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460005" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Partner Change" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460006" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Technology Change" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460007" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Business Growth" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460008" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Other" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

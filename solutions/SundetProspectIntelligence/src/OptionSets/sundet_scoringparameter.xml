@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="sundet_scoringparameter" localizedName="Scoring Parameter" description="The nine parameters of the prospect scoring model." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="Scoring Parameter" languagecode="1033" />
+  </displaynames>
+  <Descriptions>
+    <Description description="The nine parameters of the prospect scoring model." languagecode="1033" />
+  </Descriptions>
+  <options>
+    <option value="960460000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="ICP Match" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Microsoft Platform" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Geography" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460003" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Consulting Buyer" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460004" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Decision Maker" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460005" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Existing Relationship" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460006" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Business Need" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460007" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Timing" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460008" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Supplier Opportunity" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

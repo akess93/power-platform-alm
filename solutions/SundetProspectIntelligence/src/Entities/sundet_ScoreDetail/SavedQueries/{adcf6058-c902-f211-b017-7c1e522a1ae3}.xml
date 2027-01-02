@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>0</isdefault>
+    <savedqueryid>{adcf6058-c902-f211-b017-7c1e522a1ae3}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="sundet_name" select="1" icon="1" preview="1">
+        <row name="result" id="sundet_scoredetailid">
+          <cell name="sundet_parameter" width="150" />
+          <cell name="sundet_score" width="150" />
+          <cell name="sundet_maxscore" width="150" />
+          <cell name="sundet_confidence" width="150" />
+          <cell name="sundet_manuallylocked" width="150" />
+          <cell name="sundet_source" width="150" />
+          <cell name="sundet_assessment" width="300" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>0</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical" distinct="false" output-format="xml-platform">
+        <entity name="sundet_scoredetail">
+          <attribute name="sundet_scoredetailid" />
+          <attribute name="sundet_parameter" />
+          <attribute name="sundet_score" />
+          <attribute name="sundet_maxscore" />
+          <attribute name="sundet_confidence" />
+          <attribute name="sundet_manuallylocked" />
+          <attribute name="sundet_source" />
+          <attribute name="sundet_assessment" />
+          <order attribute="sundet_parameter" descending="false" />
+          <filter type="and">
+            <condition attribute="statecode" operator="eq" value="0" />
+          </filter>
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0.0.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="All Score Details" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

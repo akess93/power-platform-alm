@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{7c09d254-61fc-4fa6-977b-daad5cb92823}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{B891E270-3BF0-45B9-A3CB-BF3D1550F56B}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{86CB0566-A422-4F04-AB58-B8CEEA39AA73}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{2F0A7957-8B26-452B-8422-FE34128450D2}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_name" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row>
+                      <cell id="{e7038aee-8d39-49c8-a45c-1fb5a6f02a07}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Parameter" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_parameter" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_parameter" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{d028c872-7f44-46d6-bbbd-2c41db5aacff}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Dimension" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_dimension" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_dimension" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{47e85a63-90bd-455c-9c1c-c7e940e0e062}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Max Score" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_maxscore" classid="{C6D124CA-7EDA-4a60-AEA9-7FB8D318B68F}" datafieldname="sundet_maxscore" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{a943b0ff-ae8c-4676-8fac-393412bc66a0}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Model Version" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_modelversion" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_modelversion" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7d205652-3fb8-4491-a605-32b4987a60ed}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Active" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_active" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="sundet_active" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{b8003411-ac99-4b9c-bec3-e39c708786ba}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Effective From" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_effectivefrom" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="sundet_effectivefrom" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6b5a9824-0a37-4286-ba08-b106f8eaadc4}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Effective To" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_effectiveto" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="sundet_effectiveto" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{6732c10a-c2bb-4c85-9dd7-5eb6faa52140}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Description" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_description" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="sundet_description" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

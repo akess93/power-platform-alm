@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="business_unit_sundet_prospectassessment" />
+  <EntityRelationship Name="business_unit_sundet_scoredetail" />
+  <EntityRelationship Name="business_unit_sundet_signal" />
+  <EntityRelationship Name="lk_sundet_configuration_createdby" />
+  <EntityRelationship Name="lk_sundet_configuration_modifiedby" />
+  <EntityRelationship Name="lk_sundet_prospectassessment_createdby" />
+  <EntityRelationship Name="lk_sundet_prospectassessment_modifiedby" />
+  <EntityRelationship Name="lk_sundet_scoredetail_createdby" />
+  <EntityRelationship Name="lk_sundet_scoredetail_modifiedby" />
+  <EntityRelationship Name="lk_sundet_scoringrule_createdby" />
+  <EntityRelationship Name="lk_sundet_scoringrule_modifiedby" />
+  <EntityRelationship Name="lk_sundet_signal_createdby" />
+  <EntityRelationship Name="lk_sundet_signal_modifiedby" />
+  <EntityRelationship Name="organization_sundet_configuration" />
+  <EntityRelationship Name="organization_sundet_scoringrule" />
+  <EntityRelationship Name="owner_sundet_prospectassessment" />
+  <EntityRelationship Name="owner_sundet_scoredetail" />
+  <EntityRelationship Name="owner_sundet_signal" />
+  <EntityRelationship Name="sundet_account_ProspectAssessment" />
+  <EntityRelationship Name="sundet_account_Signal" />
+  <EntityRelationship Name="sundet_ProspectAssessment_account_LatestAssessment" />
+  <EntityRelationship Name="sundet_ProspectAssessment_ScoreDetail" />
+  <EntityRelationship Name="sundet_ScoringRule_ScoreDetail" />
+  <EntityRelationship Name="team_sundet_prospectassessment" />
+  <EntityRelationship Name="team_sundet_scoredetail" />
+  <EntityRelationship Name="team_sundet_signal" />
+  <EntityRelationship Name="user_sundet_prospectassessment" />
+  <EntityRelationship Name="user_sundet_scoredetail" />
+  <EntityRelationship Name="user_sundet_signal" />
+</EntityRelationships>

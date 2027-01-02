@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="sundet_confidencelevel" localizedName="Confidence Level" description="How well a data point is supported by evidence. Unknown contributes zero to data coverage." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="Confidence Level" languagecode="1033" />
+  </displaynames>
+  <Descriptions>
+    <Description description="How well a data point is supported by evidence. Unknown contributes zero to data coverage." languagecode="1033" />
+  </Descriptions>
+  <options>
+    <option value="960460000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Confirmed" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Indicated" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Unknown" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

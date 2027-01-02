@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{ac9aac48-13f7-4976-a000-04f3be073063}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab verticallayout="true" id="{02FB6984-E118-4E12-A0C8-A2BEC4BF847E}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{BFB4FA2B-1A93-4351-9151-0B48E4FD81B1}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{27E27A9C-205C-4B89-B4CE-22E115638AA0}">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{44F1028E-F3A9-4077-AED0-2AF49956466F}">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{2a13634f-d18c-4b16-84d9-610e6bb00193}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Account" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_account" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="sundet_account" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c2ed82fa-3cd4-4934-b99e-7b91c9f3f8af}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Signal Type" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_signaltype" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_signaltype" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{11da01ff-1f4e-4e34-aceb-c4c25672c916}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Description" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_description" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="sundet_description" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{f04a648b-dafc-4f9c-8d0d-e7af7a73e55a}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Source" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_source" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_source" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{1c98ff03-243d-4047-9f65-bec4538bd59b}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Source URL" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_sourceurl" classid="{71716B6C-711E-476c-8AB8-5D11542BFB47}" datafieldname="sundet_sourceurl" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{431747a4-70f4-46e6-8ab0-747f9b6ec321}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Event Date" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_eventdate" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="sundet_eventdate" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{08b2b1ab-0798-421d-a42a-308ecadbb6d8}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Detected Date" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_detecteddate" classid="{5B773807-9FB2-42db-97C3-7A91EFF8ADFF}" datafieldname="sundet_detecteddate" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{351b78ef-7b8c-458e-acc8-2b3e65a720db}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Confidence" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_confidence" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="sundet_confidence" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{45168328-8563-48c2-86c1-5435b34abac7}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Processed" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_processed" classid="{67FAC785-CD58-4f9f-ABB3-4B7DDC6ED5ED}" datafieldname="sundet_processed" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{c22e35e9-afe3-4875-b508-c15784fea599}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Deduplication Key" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_deduplicationkey" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="sundet_deduplicationkey" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{53e82fa9-e1bd-408e-b7b0-4db0b16d795f}" showlabel="true" locklevel="0">
+                        <labels>
+                          <label description="Raw Data" languagecode="1033" />
+                        </labels>
+                        <control id="sundet_rawdata" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="sundet_rawdata" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

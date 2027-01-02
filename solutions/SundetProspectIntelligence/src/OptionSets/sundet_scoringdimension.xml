@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<optionset Name="sundet_scoringdimension" localizedName="Scoring Dimension" description="Dimension that a scoring parameter belongs to." xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <OptionSetType>picklist</OptionSetType>
+  <IsGlobal>1</IsGlobal>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsCustomizable>1</IsCustomizable>
+  <displaynames>
+    <displayname description="Scoring Dimension" languagecode="1033" />
+  </displaynames>
+  <Descriptions>
+    <Description description="Dimension that a scoring parameter belongs to." languagecode="1033" />
+  </Descriptions>
+  <options>
+    <option value="960460000" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Customer Fit" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460001" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Relationship &amp; Access" languagecode="1033" />
+      </labels>
+    </option>
+    <option value="960460002" ExternalValue="" IsHidden="0">
+      <labels>
+        <label description="Buying Readiness" languagecode="1033" />
+      </labels>
+    </option>
+  </options>
+</optionset>

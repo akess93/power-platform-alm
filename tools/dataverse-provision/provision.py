@@ -8,7 +8,7 @@ unmanaged solution in one environment:
   1. global choices          5. initial data records (configuration, rules)
   2. custom tables           6. main form fields and subgrids
   3. columns                 7. public views
-  4. relationships + keys    8. model-driven app with sitemap
+  4. relationships + keys    8. check of the model-driven app (built in the app designer)
 
 Rules it follows:
   * Existing components are never updated, renamed or deleted. A compatible
@@ -45,7 +45,7 @@ API = "api/data/v9.2"
 
 # Solution component types (https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent)
 CT_ENTITY, CT_ATTRIBUTE, CT_OPTIONSET, CT_RELATIONSHIP, CT_KEY = 1, 2, 9, 10, 14
-CT_SAVEDQUERY, CT_SYSTEMFORM, CT_SITEMAP, CT_APPMODULE = 26, 60, 62, 80
+CT_SAVEDQUERY, CT_SYSTEMFORM, CT_APPMODULE = 26, 60, 80
 
 # Form control class ids
 CLASSID = {
@@ -68,7 +68,6 @@ ATTRIBUTE_TYPE = {
     "lookup": "Lookup",
 }
 
-DEFAULT_APP_ICON = "953b9fac-1e5e-e611-80d6-00155ded156f"  # standard model-driven app icon web resource
 
 
 class ProvisionError(Exception):
@@ -281,8 +280,8 @@ class Provisioner:
 
     # ---------------- run
 
-    def run_app(self, repair: bool) -> Report:
-        for name, fn in [("solution", self.verify_solution), ("diagnose", lambda: self.diagnose_app(repair))]:
+    def run_app(self) -> Report:
+        for name, fn in [("solution", self.verify_solution), ("diagnose", self.diagnose_app)]:
             print(f"\n=== {name} ===", flush=True)
             try:
                 fn()
@@ -900,18 +899,6 @@ class Provisioner:
 
     # ---------------- 8. model-driven app
 
-    def sitemap_xml(self, app: dict) -> str:
-        sm = ET.Element("SiteMap", IntroducedVersion="7.0.0.0")
-        area = ET.SubElement(sm, "Area", Id=self.p("area_main"), ShowGroups="true")
-        ET.SubElement(ET.SubElement(area, "Titles"), "Title", LCID=str(self.lcid), Title=app["displayName"])
-        for g in app["navigation"]:
-            grp = ET.SubElement(area, "Group", Id=self.p("grp_" + g["id"].lower()), IsProfile="false")
-            ET.SubElement(ET.SubElement(grp, "Titles"), "Title", LCID=str(self.lcid), Title=g["title"])
-            for t in g["tables"]:
-                logical = self.table(t)
-                ET.SubElement(grp, "SubArea", Id=self.p("sub_" + logical.replace(self.prefix + "_", "")), Entity=logical)
-        return ET.tostring(sm, encoding="unicode")
-
     def entity_row_id(self, logical: str) -> str:
         """Id of the table's row in the `entity` table, which is what app components reference."""
         rows = self.dv.get_all(f"entities?$select=entityid,logicalname&$filter=logicalname eq '{q(logical)}'")
@@ -924,11 +911,14 @@ class Provisioner:
         comps = self.dv.get_all(f"appmodulecomponents?$select=objectid,componenttype"
                                 f"&$filter=_appmoduleidunique_value eq {self.app_unique_id(app_id)} and componenttype eq {CT_ENTITY}")
         registered = {c["objectid"].lower() for c in comps}
-        missing = [t for t in dict.fromkeys(tables) if self.entity_row_id(t).lower() not in registered]
-        if missing:
+        ids = {t: self.entity_row_id(t).lower() for t in dict.fromkeys(tables)}
+        missing = [t for t, i in ids.items() if i not in registered]
+        unknown = [self.resolve_entity_row(o) for o in registered - set(ids.values())]
+        if missing or unknown:
             self.report.add("app", f"{unique} tables", "failed",
-                            "not registered as app components: " + ", ".join(missing)
-                            + ". Open the app in the app designer, Save and Publish, or remove the app and run again")
+                            (f"not in the app: {', '.join(missing)}. " if missing else "")
+                            + (f"unexpected tables in the app: {', '.join(unknown)}. " if unknown else "")
+                            + "Fix the app in the app designer")
         else:
             self.report.add("app", f"{unique} tables", "verified", f"{len(registered)} tables registered")
 
@@ -955,41 +945,16 @@ class Provisioner:
                 except ProvisionError as ex:
                     self.report.add("app", f"{unique} tables", "failed", str(ex))
             return
-        if not self.apply or missing:
-            self.report.add("app", unique, "planned" if not self.apply else "skipped",
-                            f"{len(tables)} tables" + (f", missing: {', '.join(missing)}" if missing else ""))
-            return
-        try:
-            r = self.dv.post("appmodules", {
-                "name": app["displayName"], "uniquename": unique, "description": app.get("description", ""),
-                "webresourceid": DEFAULT_APP_ICON, "clienttype": 4, "formfactor": 1, "navigationtype": 0,
-            }, self.solution)
-            app_id = self.dv.created_id(r)
-            self.report.add("app", unique, "created")
-            # Some environments create an app-aware sitemap together with the app; reuse it if so.
-            sm_rows = self.dv.get_all(f"sitemaps?$select=sitemapid&$filter=sitemapnameunique eq '{q(unique)}'")
-            components = []
-            if sm_rows:
-                sitemap_id = sm_rows[0]["sitemapid"]
-                self.dv.patch(f"sitemaps({sitemap_id})", {"sitemapxml": self.sitemap_xml(app)})
-            else:
-                rs = self.dv.post("sitemaps", {"sitemapname": app["displayName"], "sitemapnameunique": unique,
-                                               "isappaware": True, "sitemapxml": self.sitemap_xml(app)}, self.solution)
-                sitemap_id = self.dv.created_id(rs)
-                components.append({"@odata.type": "Microsoft.Dynamics.CRM.sitemap", "sitemapid": sitemap_id})
-            self.report.add("app", f"{unique} sitemap", "created", " / ".join(g["title"] for g in app["navigation"]))
-            components += [{"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": self.entity_row_id(t)}
-                           for t in dict.fromkeys(tables)]
-            self.dv.post("AddAppComponents", {"AppId": app_id, "Components": components})
-            self.report.add("app", f"{unique} components", "created", ", ".join(dict.fromkeys(tables)))
-            self.add_to_solution("app", app_id, CT_APPMODULE, unique)
-            self.add_to_solution("app", sitemap_id, CT_SITEMAP, f"{unique} sitemap")
-            self.app_id = app_id
-            self.check_app_tables(app_id, unique, tables)
-        except ProvisionError as ex:
-            self.report.add("app", unique, "failed", str(ex))
+        # The app itself is built in the app designer. Creating it through AddAppComponents left a table
+        # component pointing to the system table 'entity' that neither RemoveAppComponents nor the designer
+        # could remove, so the script only describes the app and verifies it once it exists.
+        nav = "; ".join(f"{g['title']}: {', '.join(self.table(t) for t in g['tables'])}" for g in app["navigation"])
+        extra = ", ".join(self.table(t) for t in app.get("extraTables", []))
+        self.report.add("app", unique, "skipped",
+                        f"create '{app['displayName']}' (unique name {unique}) in the app designer. Navigation: {nav}"
+                        + (f". Also add as tables: {extra}" if extra else ""))
 
-    # ---------------- app diagnosis and repair (separate modes)
+    # ---------------- app diagnosis (separate mode)
 
     def app_tables(self) -> list[str]:
         app = self.m["app"]
@@ -1005,12 +970,8 @@ class Provisioner:
         rows = self.dv.get_all(f"entities?$select=logicalname&$filter=entityid eq {object_id}")
         return rows[0]["logicalname"] if rows else "(no entity row)"
 
-    def diagnose_app(self, repair: bool) -> None:
-        """Read-only report of the app's table components; with repair=True, replace the wrong ones.
-
-        Repair only touches the app's table (componenttype 1) components: components whose object is not
-        one of the model's tables are removed, missing tables are added, then the app is validated and
-        published. Forms, views, the sitemap and all tables themselves are left as they are."""
+    def diagnose_app(self) -> None:
+        """Read-only report of the app's table components and what each one points to."""
         unique = self.p(self.m["app"]["uniqueName"])
         apps = self.dv.get_all(f"appmodules?$select=appmoduleid,uniquename&$filter=uniquename eq '{q(unique)}'")
         if not apps:
@@ -1041,32 +1002,6 @@ class Provisioner:
         missing = [t for t in expected if t not in good]
         self.report.add("diagnose", unique, "conflict" if (bad or missing) else "verified",
                         f"{len(good)} correct, {len(bad)} wrong, missing: {', '.join(missing) or 'none'}")
-        if not repair or not (bad or missing):
-            return
-        # ---- repair
-        self.report.entries = [e if e.status != "conflict" else Entry(e.step, e.component, "planned", e.detail) for e in self.report.entries]
-        if bad:
-            self.dv.post("RemoveAppComponents", {"AppId": app_id, "Components": [
-                {"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": c["objectid"]} for c in bad]})
-            self.report.add("repair", unique, "created", f"removed {len(bad)} wrong table components")
-        if missing:
-            self.dv.post("AddAppComponents", {"AppId": app_id, "Components": [
-                {"@odata.type": "Microsoft.Dynamics.CRM.entity", "entityid": expected[t]["row"]} for t in missing]})
-            self.report.add("repair", unique, "created", "added " + ", ".join(missing))
-        after = {c["objectid"].lower() for c in self.app_components(app_id) if c["componenttype"] == CT_ENTITY}
-        still_missing = [t for t, v in expected.items() if v["row"] not in after and v["metadata"] not in after]
-        wrong_left = [o for o in after if o not in by_id]
-        if still_missing or wrong_left:
-            self.report.add("repair", unique, "failed",
-                            f"after repair: missing {', '.join(still_missing) or 'none'}; unknown components {len(wrong_left)}")
-            return
-        res = self.dv.get(f"ValidateApp(AppModuleId={app_id})")
-        issues = [i for i in res.get("AppValidationResponse", {}).get("ValidationIssueList", []) if i.get("ErrorType") == "Error"]
-        if issues:
-            self.report.add("repair", "ValidateApp", "failed", "; ".join(str(i.get("Message", "")) for i in issues))
-            return
-        self.dv.post("PublishXml", {"ParameterXml": f"<importexportxml><appmodules><appmodule>{app_id}</appmodule></appmodules></importexportxml>"})
-        self.report.add("repair", unique, "verified", f"{len(expected)} tables registered, app validated and published")
 
     # ---------------- 9. publish and validate
 
@@ -1132,8 +1067,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
     ap.add_argument("--env-url", required=True)
-    ap.add_argument("--mode", choices=["plan", "apply", "diagnose-app", "repair-app"], default="plan",
-                    help="diagnose-app: read-only check of the app's table components; repair-app: fix them")
+    ap.add_argument("--mode", choices=["plan", "apply", "diagnose-app"], default="plan",
+                    help="diagnose-app: read-only check of the app's table components")
     ap.add_argument("--report", help="write a markdown report to this file")
     args = ap.parse_args()
 
@@ -1145,9 +1080,9 @@ def main() -> int:
         return 2
 
     dv = Dataverse(args.env_url, os.environ["PP_TENANT_ID"], os.environ["PP_APP_ID"], os.environ["PP_CLIENT_SECRET"])
-    prov = Provisioner(model, dv, "apply" if args.mode in ("apply", "repair-app") else "plan")
-    if args.mode in ("diagnose-app", "repair-app"):
-        report = prov.run_app(repair=args.mode == "repair-app")
+    prov = Provisioner(model, dv, "apply" if args.mode == "apply" else "plan")
+    if args.mode == "diagnose-app":
+        report = prov.run_app()
     else:
         report = prov.run()
     md = report.markdown(f"Dataverse provisioning ({args.mode}): {model['solution']['uniqueName']}")

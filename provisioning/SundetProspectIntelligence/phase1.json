@@ -93,8 +93,8 @@
     },
     {
       "name": "Signal",
-      "displayName": "Signal",
-      "pluralName": "Signals",
+      "displayName": "Prospect Signal",
+      "pluralName": "Prospect Signals",
       "description": "Stores discovered buying signals and company intelligence used for prospect monitoring, scoring, and prioritization.",
       "ownership": "UserOwned",
       "primaryName": { "displayName": "Name", "maxLength": 200 },
@@ -258,6 +258,7 @@
     "uniqueName": "SundetProspectIntelligence",
     "displayName": "Sundet Prospect Intelligence",
     "description": "Prospect intelligence: ICP classification, scoring, assessments and buying signals.",
+    "$comment": "Built in the app designer; the provisioner only verifies it. Sitemap area: Prospect Intelligence.",
     "extraTables": ["ScoreDetail"],
     "navigation": [
       { "id": "Prospecting", "title": "Prospecting", "tables": ["account", "contact", "ProspectAssessment", "Signal"] },

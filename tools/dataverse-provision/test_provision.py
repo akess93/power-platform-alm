@@ -297,20 +297,14 @@ class ProvisionTests(unittest.TestCase):
         self.assertEqual(len(self.fake.records["sundet_scoringrules"]), 9)
         self.assertEqual(sum(r["sundet_maxscore"] for r in self.fake.records["sundet_scoringrules"]), 100)
         self.assertEqual(len(self.fake.records["sundet_configurations"]), 8)
-        self.assertEqual(len(self.fake.apps), 1)
+        self.assertEqual(self.fake.apps, [], "the app is built in the app designer, not by the script")
+        self.assertTrue(any(e.step == "app" and e.status == "skipped" and "app designer" in e.detail for e in rep.entries))
         acct = self.fake.entities["account"]["attributes"]
         for a in ("sundet_prospecticp", "sundet_prospectscore", "sundet_latestassessment", "sundet_manualtieroverride"):
             self.assertIn(a, acct)
         form = next(f for f in self.fake.forms if f["objecttypecode"] == "sundet_prospectassessment")
         self.assertIn('datafieldname="sundet_totalscore"', form["formxml"])
         self.assertIn("<RelationshipName>sundet_ProspectAssessment_ScoreDetail</RelationshipName>", form["formxml"])
-        sitemap = self.fake.sitemaps[0]["sitemapxml"]
-        self.assertIn('Entity="sundet_prospectassessment"', sitemap)
-        self.assertIn('Title="Administration"', sitemap)
-        rows = {e["row_id"] for e in self.fake.entities.values()}
-        self.assertEqual(len(self.fake.app_components), 7)
-        self.assertTrue(self.fake.app_components <= rows, "app components must reference entity rows, not MetadataIds")
-
         writes_before = len(self.fake.writes)
         rep2 = self.run_mode("apply")
         new_writes = [w for w in self.fake.writes[writes_before:]
@@ -326,26 +320,38 @@ class ProvisionTests(unittest.TestCase):
         self.assertFalse(rep.failed(), [e for e in rep.entries if e.status == "failed"])
         self.assertIn("<RelationshipName>sundet_ProspectAssessment_ScoreDetail</RelationshipName>", form["formxml"])
 
-    def test_app_with_unregistered_tables_is_reported(self):
-        self.run_mode("apply")
-        self.fake.app_components.clear()
-        rep = self.run_mode("apply")
-        self.assertTrue(any(e.component.endswith(" tables") and e.status == "failed" for e in rep.entries))
+    def add_designer_app(self, components):
+        app_id = str(uuid.uuid4())
+        self.fake.apps.append({"appmoduleid": app_id, "uniquename": "sundet_SundetProspectIntelligence", "name": "Sundet Prospect Intelligence"})
+        self.fake.app_components = set(components)
+        return app_id
 
-    def test_diagnose_and_repair_app(self):
+    def model_table_rows(self):
+        tables = ["account", "contact", "sundet_prospectassessment", "sundet_signal", "sundet_scoringrule", "sundet_configuration", "sundet_scoredetail"]
+        return {self.fake.entities[t]["row_id"] for t in tables}
+
+    def test_designer_built_app_is_verified(self):
         self.run_mode("apply")
-        # Reproduce the broken DEV state: seven components that all point to the 'entity' table.
-        self.fake.app_components = {self.fake.ENTITY_ROW}
-        prov = pv.Provisioner(load_model(), self.fake, "plan")
+        self.add_designer_app(self.model_table_rows())
+        rep = self.run_mode("apply")
+        self.assertTrue(any(e.component.endswith(" tables") and e.status == "verified" for e in rep.entries))
+
+    def test_app_with_wrong_tables_is_reported(self):
+        self.run_mode("apply")
+        self.add_designer_app((self.model_table_rows() - {self.fake.entities["contact"]["row_id"]}) | {self.fake.ENTITY_ROW})
+        rep = self.run_mode("apply")
+        bad = [e for e in rep.entries if e.component.endswith(" tables") and e.status == "failed"]
+        self.assertEqual(len(bad), 1)
+        self.assertIn("not in the app: contact", bad[0].detail)
+        self.assertIn("unexpected tables in the app: entity", bad[0].detail)
+
+    def test_diagnose_app_is_read_only(self):
+        self.run_mode("apply")
+        self.add_designer_app(self.model_table_rows() | {self.fake.ENTITY_ROW})
         writes = len(self.fake.writes)
-        rep = prov.run_app(repair=False)
+        rep = pv.Provisioner(load_model(), self.fake, "plan").run_app()
         self.assertEqual(len(self.fake.writes), writes, "diagnose must not write")
         self.assertTrue(any("resolves to 'entity'" in e.detail for e in rep.entries))
-        rep = pv.Provisioner(load_model(), self.fake, "apply").run_app(repair=True)
-        self.assertFalse(rep.failed(), [e for e in rep.entries if e.status == "failed"])
-        rows = {e["row_id"] for e in self.fake.entities.values()}
-        self.assertEqual(len(self.fake.app_components), 7)
-        self.assertTrue(self.fake.app_components <= rows)
 
     def test_conflicting_column_is_not_changed(self):
         self.fake.entities["account"]["attributes"]["sundet_prospectscore"] = {"MetadataId": "x", "AttributeType": "String", "RequiredLevel": {"Value": "None"}}

@@ -7,7 +7,7 @@
         <LocalizedName description="Prospect Signal" languagecode="1033" />
       </LocalizedNames>
       <LocalizedCollectionNames>
-        <LocalizedCollectionName description="Prospect Signal" languagecode="1033" />
+        <LocalizedCollectionName description="Prospect Signals" languagecode="1033" />
       </LocalizedCollectionNames>
       <Descriptions>
         <Description description="Stores discovered buying signals and company intelligence used for prospect monitoring, scoring, and prioritization." languagecode="1033" />
@@ -614,6 +614,7 @@
           <LogicalName>sundet_account</LogicalName>
           <RequiredLevel>required</RequiredLevel>
           <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+          <ImeMode>auto</ImeMode>
           <ValidForUpdateApi>1</ValidForUpdateApi>
           <ValidForReadApi>1</ValidForReadApi>
           <ValidForCreateApi>1</ValidForCreateApi>
@@ -676,6 +677,7 @@
           <IsFilterable>0</IsFilterable>
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>-1</AppDefaultValue>
           <OptionSetName>sundet_confidencelevel</OptionSetName>
           <displaynames>
             <displayname description="Confidence" languagecode="1033" />
@@ -1050,6 +1052,7 @@
           <IsFilterable>0</IsFilterable>
           <IsRetrievable>0</IsRetrievable>
           <IsLocalizable>0</IsLocalizable>
+          <AppDefaultValue>-1</AppDefaultValue>
           <OptionSetName>sundet_signaltype</OptionSetName>
           <displaynames>
             <displayname description="Signal Type" languagecode="1033" />
